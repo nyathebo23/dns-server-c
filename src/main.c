@@ -9,11 +9,6 @@
 #include "structs_decl.h"
 #include "write.h"
 
-struct DNSMessage
-{
-	
-};
-
 
 int main() {
 	// Disable output buffering
@@ -93,7 +88,7 @@ int main() {
 		   .qtype = 1,
 		   .qname = domain_enc_str
 	   	};
-	   	char ip[4] = [8, 8, 8, 8];
+	   	char ip[4] = {8, 8, 8, 8};
 	   	Record ans = {
 			.data = ip,
 			.length = 4,
@@ -102,11 +97,12 @@ int main() {
 			.ttl = 60,
 			.rname = domain_enc_str
 	   	};
-
+		Question* questions_sect = {qst};
+		Record* answers_sect = {ans};
 		DNSMessage msg = {
 			.additionnal_section = NULL,
-			.answer_section = {ans},
-			.question_section = {qst},
+			.answer_section = questions_sect,
+			.question_section = answers_sect,
 			.header = header_sect,
 			.authority_section = NULL
 		};
