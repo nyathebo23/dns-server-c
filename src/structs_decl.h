@@ -37,7 +37,7 @@ typedef struct Record
     unsigned short rclass;
     unsigned int ttl;
     unsigned short length;
-    char data[4];
+    char* data;
 } Record;
 
 typedef struct DataBuffer {
