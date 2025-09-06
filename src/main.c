@@ -88,7 +88,7 @@ int main() {
 		   .qtype = 1,
 		   .qname = domain_enc_str
 	   	};
-	   	char ip[4] = {'8', '8', '8', '8'};
+	   	char ip[] = {'8', '8', '8', '8'};
 	   	Record ans = {
 			.data = ip,
 			.length = 4,
