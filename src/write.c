@@ -1,6 +1,7 @@
 #include "structs_decl.h"
 #include <string.h> 
 #include <stdlib.h>
+#include "write.h"
 
 DataBuffer packet_writer(DNSMessage msg) {
     Header header_section = msg.header;
