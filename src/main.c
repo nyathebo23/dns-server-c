@@ -107,7 +107,9 @@ int main() {
 			.authority_section = NULL
 		};
 		DataBuffer response_buff = packet_writer(msg);
-		printf("%d %d", response_buff.size, sizeof(response_buff.buffer));
+		char* response = (char*) malloc(12+qst.qname.length+5+ans.rname.length+15);
+		memcpy(response, response_buff.buffer, response_buff.size);
+		printf("%d %d", response_buff.size, sizeof(response));
        // Send response
        if (sendto(udpSocket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
