@@ -72,8 +72,8 @@ int main() {
 			.rd = 0,
 			.rcode = 0,
 			.z = 0,
-			.ancount = 0,
-			.qdcount = 0,
+			.ancount = 1,
+			.qdcount = 1,
 			.arcount = 0,
 			.nscount = 0,
 	   };
@@ -107,7 +107,7 @@ int main() {
 			.authority_section = NULL
 		};
 		DataBuffer response_buff = packet_writer(msg);
-		
+
 		if (sendto(udpSocket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
         }
