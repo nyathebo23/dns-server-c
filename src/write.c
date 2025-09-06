@@ -12,7 +12,7 @@ DataBuffer packet_writer(DNSMessage msg) {
     DataBuffer qst_buff = questions_buffer(msg.question_section, qst_count);
     DataBuffer ans_buff = records_buffer(msg.answer_section, answer_count);
     char* header_buff = header_buffer(header_section);
-    char* response = malloc(12 + qst_buff.size + ans_buff.size);
+    char* response = (char*) malloc(12 + qst_buff.size + ans_buff.size);
     memcpy(response, header_buff, 12);
     memcpy(response + 12, qst_buff.buffer, qst_buff.size);
     memcpy(response + 12 + qst_buff.size, ans_buff.buffer, ans_buff.size);
@@ -27,7 +27,7 @@ DataBuffer packet_writer(DNSMessage msg) {
 }
 
 char* header_buffer(Header header_section) {
-    char* header_data = malloc(12 * sizeof(char));
+    char* header_data = (char*) malloc(12 * sizeof(char));
     memcpy(header_data, (char*)&header_section.id, 2);
     char third_byte = ((char)header_section.qr << 7) | (header_section.opcode << 3) 
     | ((char)header_section.aa << 2) | ((char)header_section.tc << 1) | (char)header_section.rd;
@@ -39,7 +39,7 @@ char* header_buffer(Header header_section) {
     memcpy(header_data + 6, (char*)&header_section.ancount, 2);
     memcpy(header_data + 8, (char*)&header_section.nscount, 2);
     memcpy(header_data + 10, (char*)&header_section.arcount, 2);
-    printf("haeder %d", sizeof(header_data));
+    printf("header %d", sizeof(header_data));
     return header_data;
 }
 
@@ -49,7 +49,7 @@ DataBuffer questions_buffer(Question* question_sect, int count) {
         qst_sect_size += question_sect[i].qname.length + 5;
     }
 
-    char *buffer = malloc(qst_sect_size);
+    char *buffer = (char*) malloc(qst_sect_size);
     int offset = 0;
     for (int i = 0; i < count; i++) {
         Question question = question_sect[i];
@@ -73,7 +73,7 @@ DataBuffer records_buffer(Record* record_sect, int count) {
         rec_sect_size += record_sect[i].rname.length + 15;
     }
 
-    char *buffer = malloc(rec_sect_size);
+    char *buffer = (char*) malloc(rec_sect_size);
     int offset = 0;
     for (int i = 0; i < count; i++) {
         Record record = record_sect[i];
@@ -96,7 +96,7 @@ DataBuffer records_buffer(Record* record_sect, int count) {
 
 str encode_domain_name(str domain_name) {
     int start_index = 0;;
-    char *enc = malloc((domain_name.length + 2));
+    char *enc =(char*) malloc((domain_name.length + 2));
     while (1)
     {
         int label_size = 0;
