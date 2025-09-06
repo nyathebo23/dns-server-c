@@ -88,7 +88,7 @@ int main() {
 		   .qtype = 1,
 		   .qname = domain_enc_str
 	   	};
-	   	char ip[4] = {8, 8, 8, 8};
+	   	char* ip = {8, 8, 8, 8};
 	   	Record ans = {
 			.data = ip,
 			.length = 4,
@@ -101,8 +101,8 @@ int main() {
 		Record* answers_sect = {ans};
 		DNSMessage msg = {
 			.additionnal_section = NULL,
-			.answer_section = questions_sect,
-			.question_section = answers_sect,
+			.answer_section = answers_sect,
+			.question_section = questions_sect,
 			.header = header_sect,
 			.authority_section = NULL
 		};
