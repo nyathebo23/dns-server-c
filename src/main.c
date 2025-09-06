@@ -106,12 +106,12 @@ int main() {
 			.header = header_sect,
 			.authority_section = NULL
 		};
-		const DataBuffer response_buff = packet_writer(msg);
-		printf("%d %d", response_buff.size, sizeof(response_buff));
-       // Send response
-       if (sendto(udpSocket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
+		DataBuffer response_buff = packet_writer(msg);
+		char resp[512];
+		memcpy(resp, response_buff.buffer, response_buff.size);
+		if (sendto(udpSocket, resp, sizeof(resp), 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
-       }
+        }
    }
    
    close(udpSocket);
