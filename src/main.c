@@ -109,7 +109,7 @@ int main() {
 		DataBuffer response_buff = packet_writer(msg);
 		char resp[512];
 		memcpy(resp, response_buff.buffer, response_buff.size);
-		if (sendto(udpSocket, resp, response_buff.size+1, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
+		if (sendto(udpSocket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
         }
    }
