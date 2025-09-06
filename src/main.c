@@ -107,21 +107,8 @@ int main() {
 			.authority_section = NULL
 		};
 		DataBuffer response_buff = packet_writer(msg);
-		char header_data[12];
-		char* id = (char*)&header_section.id;
-		char id_perm[2] = {id[1], id[0]};
-		memcpy(header_data, id_perm, 2);
-		char third_byte = ((char)header_section.qr << 7) | (header_section.opcode << 3) 
-		| ((char)header_section.aa << 2) | ((char)header_section.tc << 1) | (char)header_section.rd;
-		char fourth_byte = ((char)header_section.ra << 7) | (header_section.z << 4) | header_section.rcode;
-		header_data[2] = third_byte;
 
-		header_data[3] = fourth_byte;
-		memcpy(header_data + 4, (char*)&header_section.qdcount, 2);
-		memcpy(header_data + 6, (char*)&header_section.ancount, 2);
-		memcpy(header_data + 8, (char*)&header_section.nscount, 2);
-		memcpy(header_data + 10, (char*)&header_section.arcount, 2);
-		if (sendto(udpSocket, header_data, 12, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
+		if (sendto(udpSocket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
         }
    }
