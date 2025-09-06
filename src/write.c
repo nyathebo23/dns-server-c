@@ -2,12 +2,13 @@
 #include <string.h> 
 #include <stdlib.h>
 #include "write.h"
+#include <stdio.h>
 
 DataBuffer packet_writer(DNSMessage msg) {
     Header header_section = msg.header;
     int qst_count = header_section.qdcount;
     int answer_count = header_section.ancount;
-
+    printf("%d %d ", qst_count, answer_count);
     DataBuffer qst_buff = questions_buffer(msg.question_section, qst_count);
     DataBuffer ans_buff = records_buffer(msg.answer_section, answer_count);
     char* header_buff = header_buffer(header_section);
@@ -29,6 +30,7 @@ char* header_buffer(Header header_section) {
     | ((char)header_section.aa << 2) | ((char)header_section.tc << 1) | (char)header_section.rd;
     char fourth_byte = ((char)header_section.ra << 7) | (header_section.z << 4) | header_section.rcode;
     header_data[2] = third_byte;
+
     header_data[3] = fourth_byte;
     memcpy(header_data + 4, (char*)&header_section.qdcount, 2);
     memcpy(header_data + 6, (char*)&header_section.ancount, 2);
