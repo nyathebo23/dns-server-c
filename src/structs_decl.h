@@ -2,6 +2,7 @@
 #define STRUCTS_DECL_H
 
 #include <stdbool.h>
+#include <stddef.h>
 
 typedef struct Header {
     unsigned short id;
