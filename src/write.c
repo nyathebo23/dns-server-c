@@ -23,7 +23,7 @@ DataBuffer packet_writer(DNSMessage msg) {
 }
 
 char* header_buffer(Header header_section) {
-    char header_data[12];
+    char* header_data = malloc(12 * sizeof(char));
     memcpy(header_data, (char*)&header_section.id, 2);
     char third_byte = ((char)header_section.qr << 7) | (header_section.opcode << 3) 
     | ((char)header_section.aa << 2) | ((char)header_section.tc << 1) | (char)header_section.rd;
