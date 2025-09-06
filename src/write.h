@@ -2,6 +2,9 @@
 #define WRITE_H
 #include "structs_decl.h"
 
+DataBuffer questions_buffer(Question* question_sect, int count);
+DataBuffer records_buffer(Record* record_sect, int count);
+char* header_buffer(Header header_section);
 DataBuffer packet_writer(DNSMessage msg);
 str encode_domain_name(str domain_name);
 

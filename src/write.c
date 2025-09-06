@@ -23,16 +23,16 @@ DataBuffer packet_writer(DNSMessage msg) {
 
 char* header_buffer(Header header_section) {
     char header_data[12];
-    memcpy(header_data, (char*)header_section.id, 2);
+    memcpy(header_data, (char*)&header_section.id, 2);
     char third_byte = ((char)header_section.qr << 7) | (header_section.opcode << 3) 
     | ((char)header_section.aa << 2) | ((char)header_section.tc << 1) | (char)header_section.rd;
     char fourth_byte = ((char)header_section.ra << 7) | (header_section.z << 4) | header_section.rcode;
     header_data[2] = third_byte;
     header_data[3] = fourth_byte;
-    memcpy(header_data + 4, (char*)header_section.qdcount, 2);
-    memcpy(header_data + 6, (char*)header_section.ancount, 2);
-    memcpy(header_data + 8, (char*)header_section.nscount, 2);
-    memcpy(header_data + 10, (char*)header_section.arcount, 2);
+    memcpy(header_data + 4, (char*)&header_section.qdcount, 2);
+    memcpy(header_data + 6, (char*)&header_section.ancount, 2);
+    memcpy(header_data + 8, (char*)&header_section.nscount, 2);
+    memcpy(header_data + 10, (char*)&header_section.arcount, 2);
     return header_data;
 }
 
@@ -49,8 +49,8 @@ DataBuffer questions_buffer(Question* question_sect, int count) {
         memcpy(buffer, question.qname.value, offset);
         buffer[offset] = 0;
         offset += 1;
-        memcpy(buffer + offset, (char*)question.qtype, 2);
-        memcpy(buffer + offset + 2, (char*)question.qclass, 2);
+        memcpy(buffer + offset, (char*)&question.qtype, 2);
+        memcpy(buffer + offset + 2, (char*)&question.qclass, 2);
     }
     DataBuffer buff = {
         .buffer = buffer,
@@ -72,11 +72,11 @@ DataBuffer records_buffer(Record* record_sect, int count) {
         memcpy(buffer, record.rname.value, offset);
         buffer[offset] = 0;
         offset += 1;
-        memcpy(buffer + offset, (char*)record.rtype, sizeof(record.rtype));
-        memcpy(buffer + offset + 2, (char*)record.rclass, sizeof(record.rclass));
-        memcpy(buffer + offset + 4, (char*)record.ttl, sizeof(record.ttl));
-        memcpy(buffer + offset + 8, (char*)record.length, sizeof(record.length));
-        memcpy(buffer + offset + 10, (char*)record.data, sizeof(record.data));
+        memcpy(buffer + offset, (char*)&record.rtype, sizeof(record.rtype));
+        memcpy(buffer + offset + 2, (char*)&record.rclass, sizeof(record.rclass));
+        memcpy(buffer + offset + 4, (char*)&record.ttl, sizeof(record.ttl));
+        memcpy(buffer + offset + 8, (char*)&record.length, sizeof(record.length));
+        memcpy(buffer + offset + 10, (char*)&record.data, sizeof(record.data));
     }
     DataBuffer buff = {
         .buffer = buffer,
