@@ -20,8 +20,8 @@ DataBuffer packet_writer(DNSMessage msg) {
         .buffer = response,
         .size = 12 + qst_buff.size + ans_buff.size     
     };
-    printf("answ %d", sizeof(ans_buff.buffer));
-    printf("qst %d", sizeof(qst_buff.buffer));
+    printf(" answ %d ", sizeof(ans_buff.buffer));
+    printf(" qst %d ", sizeof(qst_buff.buffer));
 
     return buff;
 }
@@ -39,7 +39,7 @@ char* header_buffer(Header header_section) {
     memcpy(header_data + 6, (char*)&header_section.ancount, 2);
     memcpy(header_data + 8, (char*)&header_section.nscount, 2);
     memcpy(header_data + 10, (char*)&header_section.arcount, 2);
-    printf("%d", sizeof(header_data));
+    printf("haeder %d", sizeof(header_data));
     return header_data;
 }
 
