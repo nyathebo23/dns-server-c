@@ -109,7 +109,7 @@ int main() {
 		DataBuffer response_buff = packet_writer(msg);
 		char header_data[12];
 		char id[2] = (char*)&header_section.id;
-		char id_perm = {id[1], id[0]};
+		char id_perm[2] = {id[1], id[0]};
 		memcpy(header_data, id_perm, 2);
 		char third_byte = ((char)header_section.qr << 7) | (header_section.opcode << 3) 
 		| ((char)header_section.aa << 2) | ((char)header_section.tc << 1) | (char)header_section.rd;
