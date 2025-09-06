@@ -44,7 +44,7 @@ DataBuffer questions_buffer(Question* question_sect, int count) {
     for (int i = 0; i < count; i++) {
         qst_sect_size += question_sect[i].qname.length + 5;
     }
-    printf(question_sect[0].qname.value);
+    printf(" %d ", qst_sect_size);
 
     char *buffer = malloc(qst_sect_size);
     int offset = 0;
@@ -69,7 +69,7 @@ DataBuffer records_buffer(Record* record_sect, int count) {
     for (int i = 0; i < count; i++) {
         rec_sect_size += record_sect[i].rname.length + 15;
     }
-    printf(record_sect[0].rname.value);
+    printf(" %d ", rec_sect_size);
     char *buffer = malloc(rec_sect_size);
     int offset = 0;
     for (int i = 0; i < count; i++) {
