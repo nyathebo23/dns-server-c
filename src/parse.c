@@ -116,5 +116,5 @@ void set_question_in_section(Question* section, int* index, char** qst_labels, i
 
 
 unsigned short to_unsigned_short(char c1, char c2) {
-    return (unsigned short)(c1 << 8) | c2;
+    return (unsigned short)(c2 << 8) | c1;
 }
