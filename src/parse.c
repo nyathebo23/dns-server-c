@@ -9,7 +9,7 @@ DNSMessage packet_parser(char *packet, int size) {
     char rcode = opcode == 0 ? 0 : 4;
     unsigned short qst_count = to_unsigned_short(packet[4], packet[5]);
     Header header_sect = {
-        .id = to_unsigned_short(packet[1], packet[0]),
+        .id = to_unsigned_short(packet[0], packet[1]),
         .qr = true, .opcode = opcode,
         .aa = false, .tc = false, .rd = rd, .ra = 0, .z = 0,
         .rcode = rcode,

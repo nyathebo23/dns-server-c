@@ -30,7 +30,6 @@ char* header_buffer(Header header_section) {
     | ((char)header_section.aa << 2) | ((char)header_section.tc << 1) | (char)header_section.rd;
     char fourth_byte = ((char)header_section.ra << 7) | (header_section.z << 4) | header_section.rcode;
     header_data[2] = third_byte;
-
     header_data[3] = fourth_byte;
     memcpy(header_data + 4, reverse((char*)&header_section.qdcount, 2), 2);
     memcpy(header_data + 6, reverse((char*)&header_section.ancount, 2), 2);
