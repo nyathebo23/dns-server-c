@@ -49,7 +49,7 @@ DataBuffer questions_buffer(Question* question_sect, int count) {
     }
 
     char *buffer = (char*) malloc(qst_sect_size);
-    int offset = 0;
+    size_t offset = 0;
     for (int i = 0; i < count; i++) {
         Question question = question_sect[i];
         memcpy(buffer + offset, question.qname.value, question.qname.length);

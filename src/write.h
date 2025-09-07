@@ -8,4 +8,5 @@ char* header_buffer(Header header_section);
 DataBuffer packet_writer(DNSMessage msg);
 str encode_domain_name(str domain_name);
 void set_buffer_data(size_t* offset, size_t size, char* buffer, char* data);
+
 #endif
