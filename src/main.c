@@ -6,7 +6,6 @@
 #include <string.h>
 #include <errno.h>
 #include <unistd.h>
-#include "structs_decl.h"
 #include "write.h"
 #include "parse.h"
 
