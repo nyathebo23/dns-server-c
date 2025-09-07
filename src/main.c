@@ -62,6 +62,7 @@ int main() {
 		printf("Received %d bytes: %s\n", bytesRead, buffer);
 	
 		DNSMessage enc_msg = packet_parser(buffer, bytesRead);
+		printf("zeee");
 		DataBuffer response_buff = packet_writer(enc_msg);
 		
 		if (sendto(udpSocket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
