@@ -9,13 +9,8 @@ DNSMessage packet_parser(char *packet, int size) {
     unsigned short qst_count = to_unsigned_short(packet[4], packet[5]);
     Header header_sect = {
         .id = to_unsigned_short(packet[0], packet[1]),
-        .qr = true,
-        .opcode = opcode,
-        .aa = false,
-        .tc = false,
-        .rd = rd,
-        .ra = 0,
-        .z = 0,
+        .qr = true, .opcode = opcode,
+        .aa = false, .tc = false, .rd = rd, .ra = 0, .z = 0,
         .rcode = rcode,
         .qdcount = qst_count,
         .ancount = qst_count,
@@ -24,30 +19,18 @@ DNSMessage packet_parser(char *packet, int size) {
     };
     if (size == 12) {
         DNSMessage msg = {
-            .header = header_sect,
-            .answer_section = NULL,
-            .question_section = NULL,
-            .additionnal_section = NULL,
-            .authority_section = NULL,
+            .header = header_sect
         };
         return msg;
     }
 
+    Question* question_sect = (Question*) malloc(qst_count * sizeof(Question));
     size_t qname_len = strlen(packet + 12);
     char* qname1 = (char*) malloc(qname_len);
     memcpy(qname1, packet + 12, qname_len);
-    str qname_str1 = {
-        .value = qname1,
-        .length = qname_len
-    };
-
-    Question* question_sect = (Question*) malloc(qst_count * sizeof(Question));
-    Question q0 = {
-        .qname = qname1,
-        .qtype = 1,
-        .qclass = 1
-    };
-    question_sect[0] = q0;
+    int ind = 0;
+    set_question_in_section(question_sect, &ind, &qname1, qname_len);
+ 
     parse_question_section(qname_len + 17, question_sect, packet, size);
     
     Record* answer_sect = (Record*) malloc(qst_count * sizeof(Record));
@@ -66,8 +49,6 @@ DNSMessage packet_parser(char *packet, int size) {
     DNSMessage msg = {
         .answer_section = answer_sect,
         .question_section = question_sect,
-        .additionnal_section = NULL,
-        .authority_section = NULL,
         .header = header_sect,
     };
     return msg;
@@ -76,7 +57,7 @@ DNSMessage packet_parser(char *packet, int size) {
 void parse_question_section(int start_offset, Question* qst_section, char *packet, int size) {
     int ind = start_offset;
     char* qst_labels;
-    int new_qst_size = 0;
+    size_t new_qst_size = 0;
     int qst_num = 1;
     while (ind < size)
     {
@@ -106,7 +87,7 @@ void parse_question_section(int start_offset, Question* qst_section, char *packe
     }
 }
 
-void set_question_in_section(Question* section, int* index, char** qst_labels, int labels_size) {
+void set_question_in_section(Question* section, int* index, char** qst_labels, size_t labels_size) {
     str qname_str = {
         .value = *qst_labels,
         .length = labels_size

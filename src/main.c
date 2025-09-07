@@ -47,28 +47,28 @@ int main() {
 		return 1;
 	}
 
-   int bytesRead;
-   char buffer[512];
-   socklen_t clientAddrLen = sizeof(clientAddress);
-   
-   while (1) {
-       // Receive data
-       bytesRead = recvfrom(udpSocket, buffer, sizeof(buffer), 0, (struct sockaddr*)&clientAddress, &clientAddrLen);
-       if (bytesRead == -1) {
-           perror("Error receiving data");
-           break;
-       }
-   
-       buffer[bytesRead] = '\0';
-       printf("Received %d bytes: %s\n", bytesRead, buffer);
-   
+	int bytesRead;
+	char buffer[512];
+	socklen_t clientAddrLen = sizeof(clientAddress);
+	
+	while (1) {
+		// Receive data
+		bytesRead = recvfrom(udpSocket, buffer, sizeof(buffer), 0, (struct sockaddr*)&clientAddress, &clientAddrLen);
+		if (bytesRead == -1) {
+			perror("Error receiving data");
+			break;
+		}
+	
+		buffer[bytesRead] = '\0';
+		printf("Received %d bytes: %s\n", bytesRead, buffer);
+	
 		DNSMessage enc_msg = packet_parser(buffer, bytesRead);
 		DataBuffer response_buff = packet_writer(enc_msg);
 		
 		if (sendto(udpSocket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
-           perror("Failed to send response");
-        }
-   }
+			perror("Failed to send response");
+		}
+	}
    
    close(udpSocket);
 
