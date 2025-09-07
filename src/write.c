@@ -48,7 +48,6 @@ DataBuffer questions_buffer(Question* question_sect, int count) {
     for (int i = 0; i < count; i++) {
         qst_sect_size += question_sect[i].qname.length + 5;
     }
-
     char *buffer = (char*) malloc(qst_sect_size);
     size_t offset = 0;
     for (int i = 0; i < count; i++) {
