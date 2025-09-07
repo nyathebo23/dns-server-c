@@ -1,7 +1,6 @@
-#include "structs_decl.h"
 #include <string.h> 
 #include <stdlib.h>
-
+#include "parse.h"
 
 DNSMessage packet_parser(char *packet, int size) {
     char opcode = (packet[2] << 1) >> 4;

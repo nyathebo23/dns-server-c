@@ -1,4 +1,3 @@
-#include "structs_decl.h"
 #include <string.h> 
 #include <stdlib.h>
 #include "write.h"
