@@ -24,7 +24,7 @@ DNSMessage packet_parser(char *packet, int size) {
         };
         return msg;
     }
-
+    
     Question* question_sect = (Question*) malloc(qst_count * sizeof(Question));
     size_t qname_len = strlen(packet + 12);
     char* qname1 = (char*) malloc(qname_len);

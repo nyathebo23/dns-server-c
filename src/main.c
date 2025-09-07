@@ -59,9 +59,12 @@ int main() {
 		}
 	
 		buffer[bytesRead] = '\0';
-		unsigned short id = to_unsigned_short(buffer[1], buffer[0]);
+		unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
 		unsigned short count = to_unsigned_short(buffer[4], buffer[5]);
-		printf("id %d count %d", id, count);
+		size_t qname_len = strlen(buffer + 12);
+		char* qname1 = (char*) malloc(qname_len);
+		memcpy(qname1, buffer + 12, qname_len);
+		printf("%s id %d count %d", qname1, id, count);
 		printf("Received %d bytes: %s\n", bytesRead, buffer);
 	
 		DNSMessage enc_msg = packet_parser(buffer, bytesRead);
