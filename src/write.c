@@ -19,23 +19,26 @@ DataBuffer packet_writer(DNSMessage msg) {
         .buffer = response,
         .size = 12 + qst_buff.size + ans_buff.size     
     };
-
+    free(header_buff);
+    free(qst_buff.buffer);
+    free(ans_buff.buffer);
     return buff;
 }
 
 char* header_buffer(Header header_section) {
     char* header_data = (char*) malloc(12 * sizeof(char));
-    memcpy(header_data, reverse((char*)&header_section.id, 2), 2);
+    size_t offset = 0;
+    set_buffer_data(&offset, 2, header_data, (char*)&header_section.id);    
     char third_byte = ((char)header_section.qr << 7) | (header_section.opcode << 3) 
     | ((char)header_section.aa << 2) | ((char)header_section.tc << 1) | (char)header_section.rd;
     char fourth_byte = ((char)header_section.ra << 7) | (header_section.z << 4) | header_section.rcode;
     header_data[2] = third_byte;
     header_data[3] = fourth_byte;
-    memcpy(header_data + 4, reverse((char*)&header_section.qdcount, 2), 2);
-    memcpy(header_data + 6, reverse((char*)&header_section.ancount, 2), 2);
-    memcpy(header_data + 8, reverse((char*)&header_section.nscount, 2), 2);
-    memcpy(header_data + 10, reverse((char*)&header_section.arcount, 2), 2);
-
+    offset += 2;
+    set_buffer_data(&offset, 2, header_data, (char*)&header_section.qdcount);    
+    set_buffer_data(&offset, 2, header_data, (char*)&header_section.ancount);    
+    set_buffer_data(&offset, 2, header_data, (char*)&header_section.nscount);    
+    set_buffer_data(&offset, 2, header_data, (char*)&header_section.arcount);    
     return header_data;
 }
 
@@ -53,10 +56,8 @@ DataBuffer questions_buffer(Question* question_sect, int count) {
         offset += question.qname.length;
         buffer[offset] = 0;
         offset += 1;
-        memcpy(buffer + offset, reverse((char*)&question.qtype, 2), 2);
-        offset += 2;
-        memcpy(buffer + offset, reverse((char*)&question.qclass, 2), 2);
-        offset += 2;
+        set_buffer_data(&offset, sizeof(question.qtype), buffer, (char*)&question.qtype);
+        set_buffer_data(&offset, sizeof(question.qclass), buffer, (char*)&question.qclass);
     }
     DataBuffer buff = {
         .buffer = buffer,
@@ -71,23 +72,18 @@ DataBuffer records_buffer(Record* record_sect, int count) {
         rec_sect_size += record_sect[i].rname.length + 15;
     }
     char *buffer = (char*) malloc(rec_sect_size);
-    int offset = 0;
+    size_t offset = 0;
     for (int i = 0; i < count; i++) {
         Record record = record_sect[i];
         memcpy(buffer + offset, record.rname.value, record.rname.length);
         offset += record.rname.length;
         buffer[offset] = 0;
         offset += 1;
-        memcpy(buffer + offset, reverse((char*)&record.rtype, 2), sizeof(record.rtype));
-        offset += 2;
-        memcpy(buffer + offset, reverse((char*)&record.rclass, 2), sizeof(record.rclass));
-        offset += 2;
-        memcpy(buffer + offset, reverse((char*)&record.ttl, 4), sizeof(record.ttl));
-        offset += 4;
-        memcpy(buffer + offset, reverse((char*)&record.length, 2), sizeof(record.length));
-        offset += 2;
-        memcpy(buffer + offset, reverse(record.data, 4), sizeof(record.data));
-        offset += 4;
+        set_buffer_data(&offset, sizeof(record.rtype), buffer, (char*)&record.rtype);
+        set_buffer_data(&offset, sizeof(record.rclass), buffer, (char*)&record.rclass);
+        set_buffer_data(&offset, sizeof(record.ttl), buffer, (char*)&record.ttl);
+        set_buffer_data(&offset, sizeof(record.length), buffer, (char*)&record.length);
+        set_buffer_data(&offset, 4, buffer, record.data);
     }
     DataBuffer buff = {
         .buffer = buffer,
@@ -123,13 +119,14 @@ str encode_domain_name(str domain_name) {
     return enc_str;
 }
 
-char* reverse(char* str, int size) {
-    int i, j;
-    char temp;
-    for (i = 0, j = size - 1; i < j; i++, j--) {
-        temp = str[i];
-        str[i] = str[j];
-        str[j] = temp;
+void set_buffer_data(size_t* offset, size_t size, char* buffer, char* data) {
+    char* arr = malloc(size);
+    int i;
+    for (i = 0; i < size; i++) {
+        arr[i] = data[size-i];
     }
-    return str;
+    memcpy(buffer + *offset, arr, size);
+    *offset += size;
+    free(arr);
 }
+
