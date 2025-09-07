@@ -2,20 +2,6 @@
 #include <string.h> 
 #include <stdlib.h>
 
-void set_question_in_section(Question* section, int* index, char** qst_labels, int labels_size) {
-    str qname_str = {
-        .value = *qst_labels,
-        .length = labels_size
-    };
-    Question q = {
-        .qname = qname_str,
-        .qtype = 1,
-        .qclass = 1
-    };
-    section[*index] = q;
-    *qst_labels = NULL;
-    *index += 1;
-}
 
 DNSMessage packet_parser(char *packet, int size) {
     char opcode = (packet[2] << 1) >> 4;
@@ -113,6 +99,22 @@ void parse_question_section(int start_offset, Question* qst_section, char *packe
         }
     }
 }
+
+void set_question_in_section(Question* section, int* index, char** qst_labels, int labels_size) {
+    str qname_str = {
+        .value = *qst_labels,
+        .length = labels_size
+    };
+    Question q = {
+        .qname = qname_str,
+        .qtype = 1,
+        .qclass = 1
+    };
+    section[*index] = q;
+    *qst_labels = NULL;
+    *index += 1;
+}
+
 
 unsigned short to_unsigned_short(char c1, char c2) {
     return (unsigned short)(c1 << 8) | c2;

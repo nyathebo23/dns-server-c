@@ -2,7 +2,9 @@
 #define PARSE_H
 #include "structs_decl.h"
 
-DNSMessage packet_parser(char *packet, int size);
 unsigned short to_unsigned_short(char c1, char c2);
+void set_question_in_section(Question* section, int* index, char** qst_labels, int labels_size);
+void parse_question_section(int start_offset, Question* qst_section, char *packet, int size);
+DNSMessage packet_parser(char *packet, int size);
 
 #endif
