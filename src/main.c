@@ -8,6 +8,7 @@
 #include <unistd.h>
 #include "structs_decl.h"
 #include "write.h"
+#include "parse.h"
 
 
 int main() {
@@ -61,53 +62,9 @@ int main() {
        buffer[bytesRead] = '\0';
        printf("Received %d bytes: %s\n", bytesRead, buffer);
    
-
-	   Header header_section = {
-			.id = 1234,
-			.qr = 1,
-			.opcode = 0,
-			.aa = 0,
-			.tc = 0,
-			.ra = 0,
-			.rd = 0,
-			.rcode = 0,
-			.z = 0,
-			.ancount = 1,
-			.qdcount = 1,
-			.arcount = 0,
-			.nscount = 0,
-	   };
-	   char *domain = "codecrafters.io";
-	   	str domain_str = {
-		  .length = strlen(domain),
-		  .value = domain
-	   	};
-	   	str domain_enc_str = encode_domain_name(domain_str);
-	   	Question qst = {
-		   .qclass = 1,
-		   .qtype = 1,
-		   .qname = domain_enc_str
-	   	};
-	   	char ip[] = {'8', '8', '8', '8'};
-	   	Record ans = {
-			.data = ip,
-			.length = 4,
-			.rclass = 1,
-			.rtype = 1,
-			.ttl = 60,
-			.rname = domain_enc_str
-	   	};
-		Question questions_sect[] = {qst};
-		Record answers_sect[] = {ans};
-		DNSMessage msg = {
-			.additionnal_section = NULL,
-			.answer_section = answers_sect,
-			.question_section = questions_sect,
-			.header = header_section,
-			.authority_section = NULL
-		};
-		DataBuffer response_buff = packet_writer(msg);
-
+		DNSMessage enc_msg = packet_parser(buffer, bytesRead);
+		DataBuffer response_buff = packet_writer(enc_msg);
+		
 		if (sendto(udpSocket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
         }
