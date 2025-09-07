@@ -11,13 +11,14 @@ DataBuffer packet_writer(DNSMessage msg) {
     DataBuffer qst_buff = questions_buffer(msg.question_section, qst_count);
     DataBuffer ans_buff = records_buffer(msg.answer_section, answer_count);
     char* header_buff = header_buffer(header_section);
-    char* response = (char*) malloc(12 + qst_buff.size + ans_buff.size);
+    size_t packet_size = 12 + qst_buff.size + ans_buff.size;
+    char* response = (char*) malloc(packet_size);
     memcpy(response, header_buff, 12);
     memcpy(response + 12, qst_buff.buffer, qst_buff.size);
     memcpy(response + 12 + qst_buff.size, ans_buff.buffer, ans_buff.size);
     DataBuffer buff = {
         .buffer = response,
-        .size = 12 + qst_buff.size + ans_buff.size     
+        .size = packet_size     
     };
     free(header_buff);
     free(qst_buff.buffer);
