@@ -83,7 +83,8 @@ DataBuffer records_buffer(Record* record_sect, int count) {
         set_buffer_data(&offset, sizeof(record.rclass), buffer, (char*)&record.rclass);
         set_buffer_data(&offset, sizeof(record.ttl), buffer, (char*)&record.ttl);
         set_buffer_data(&offset, sizeof(record.length), buffer, (char*)&record.length);
-        set_buffer_data(&offset, 4, buffer, record.data);
+        memcpy(buffer + offset, record.data, 4);
+        offset += 4;
     }
     DataBuffer buff = {
         .buffer = buffer,
