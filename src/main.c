@@ -60,7 +60,7 @@ int main() {
 	
 		buffer[bytesRead] = '\0';
 		unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
-		unsigned short count = to_unsigned_short(buffer[4], buffer[5]);
+		unsigned short count = to_unsigned_short(buffer[11], buffer[12]);
 		size_t qname_len = strlen(buffer + 12);
 		char* qname1 = (char*) malloc(qname_len);
 		memcpy(qname1, buffer + 12, qname_len);
