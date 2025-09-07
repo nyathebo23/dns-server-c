@@ -1,6 +1,7 @@
 #include <string.h> 
 #include <stdlib.h>
 #include "parse.h"
+#include <stdio.h>
 
 DNSMessage packet_parser(char *packet, int size) {
     char opcode = (packet[2] << 1) >> 4;
@@ -60,7 +61,8 @@ void parse_question_section(int start_offset, Question* qst_section, char *packe
     size_t new_qst_size = 0;
     int qst_num = 1;
     while (ind < size)
-    {
+    {   
+        printf("ind %d newqstsize %d ", ind, new_qst_size);
         if ((packet[ind] >> 6) == 3 ) {
             unsigned short offset = to_unsigned_short(((packet[ind] << 2) >> 2), packet[ind+1]);
             ind += 6;
