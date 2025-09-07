@@ -24,7 +24,11 @@ DNSMessage packet_parser(char *packet, int size) {
     };
     if (size == 12) {
         DNSMessage msg = {
-            .header = header_sect
+            .header = header_sect,
+            .answer_section = NULL,
+            .question_section = NULL,
+            .additionnal_section = NULL,
+            .authority_section = NULL,
         };
         return msg;
     }
@@ -62,6 +66,8 @@ DNSMessage packet_parser(char *packet, int size) {
     DNSMessage msg = {
         .answer_section = answer_sect,
         .question_section = question_sect,
+        .additionnal_section = NULL,
+        .authority_section = NULL,
         .header = header_sect,
     };
     return msg;
