@@ -64,7 +64,7 @@ int main() {
 		size_t qname_len = strlen(buffer + 12);
 		char* qname1 = (char*) malloc(qname_len);
 		memcpy(qname1, buffer + 12, qname_len);
-		printf("%s id %d count %d", qname1, id, count);
+		printf("%s id %d count %d %d", qname1, id, count, qname_len);
 		printf("Received %d bytes: %s\n", bytesRead, buffer);
 	
 		DNSMessage enc_msg = packet_parser(buffer, bytesRead);
