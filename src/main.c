@@ -59,7 +59,7 @@ int main() {
 		}
 	
 		buffer[bytesRead] = '\0';
-		unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
+		unsigned short id = to_unsigned_short(buffer[1], buffer[0]);
 		unsigned short count = to_unsigned_short(buffer[4], buffer[5]);
 		printf("id %d count %d", id, count);
 		printf("Received %d bytes: %s\n", bytesRead, buffer);
