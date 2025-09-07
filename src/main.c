@@ -59,8 +59,7 @@ int main() {
 		}
 	
 		buffer[bytesRead] = '\0';
-		char arr[] = {buffer[0], buffer[1]};
-		unsigned short id = to_unsigned_short(reverse(arr, 2));
+		unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
 		printf("id %d", id);
 		printf("Received %d bytes: %s\n", bytesRead, buffer);
 	
