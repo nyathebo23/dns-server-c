@@ -20,8 +20,8 @@ DataBuffer packet_writer(DNSMessage msg) {
         .size = 12 + qst_buff.size + ans_buff.size     
     };
     free(header_buff);
-    // free(qst_buff.buffer);
-    // free(ans_buff.buffer);
+    free(qst_buff.buffer);
+    free(ans_buff.buffer);
     return buff;
 }
 

@@ -42,7 +42,7 @@ typedef struct Record
 } Record;
 
 typedef struct DataBuffer {
-    const char* buffer;
+    char* buffer;
     size_t size;
 } DataBuffer;
 
