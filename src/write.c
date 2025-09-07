@@ -50,12 +50,14 @@ DataBuffer questions_buffer(Question* question_sect, int count) {
     int offset = 0;
     for (int i = 0; i < count; i++) {
         Question question = question_sect[i];
+        memcpy(buffer + offset, question.qname.value, question.qname.length);
         offset += question.qname.length;
-        memcpy(buffer, question.qname.value, offset);
         buffer[offset] = 0;
         offset += 1;
         memcpy(buffer + offset, reverse((char*)&question.qtype, 2), 2);
-        memcpy(buffer + offset + 2, reverse((char*)&question.qclass, 2), 2);
+        offset += 2;
+        memcpy(buffer + offset, reverse((char*)&question.qclass, 2), 2);
+        offset += 2;
     }
     DataBuffer buff = {
         .buffer = buffer,
@@ -69,20 +71,24 @@ DataBuffer records_buffer(Record* record_sect, int count) {
     for (int i = 0; i < count; i++) {
         rec_sect_size += record_sect[i].rname.length + 15;
     }
-
     char *buffer = (char*) malloc(rec_sect_size);
     int offset = 0;
     for (int i = 0; i < count; i++) {
         Record record = record_sect[i];
+        memcpy(buffer + offset, record.rname.value, record.rname.length);
         offset += record.rname.length;
-        memcpy(buffer, record.rname.value, offset);
         buffer[offset] = 0;
         offset += 1;
         memcpy(buffer + offset, reverse((char*)&record.rtype, 2), sizeof(record.rtype));
-        memcpy(buffer + offset + 2, reverse((char*)&record.rclass, 2), sizeof(record.rclass));
-        memcpy(buffer + offset + 4, reverse((char*)&record.ttl, 4), sizeof(record.ttl));
-        memcpy(buffer + offset + 8, reverse((char*)&record.length, 2), sizeof(record.length));
-        memcpy(buffer + offset + 10, reverse(record.data, 4), sizeof(record.data));
+        offset += 2;
+        memcpy(buffer + offset, reverse((char*)&record.rclass, 2), sizeof(record.rclass));
+        offset += 2;
+        memcpy(buffer + offset, reverse((char*)&record.ttl, 4), sizeof(record.ttl));
+        offset += 4;
+        memcpy(buffer + offset, reverse((char*)&record.length, 2), sizeof(record.length));
+        offset += 2;
+        memcpy(buffer + offset, reverse(record.data, 4), sizeof(record.data));
+        offset += 4;
     }
     DataBuffer buff = {
         .buffer = buffer,
