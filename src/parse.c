@@ -47,6 +47,7 @@ DNSMessage packet_parser(char *packet, int size) {
     parse_question_section(qname_len + 17, question_sect, packet, size);
     
     Record* answer_sect = (Record*) malloc(qst_count * sizeof(Record));
+    char ip[4] = {'8', '8', '8', '8'};
     for (int i = 0; i < qst_count; i++) {
         Record rec = {
             .rname = question_sect[i].qname,
@@ -54,7 +55,7 @@ DNSMessage packet_parser(char *packet, int size) {
             .rtype = 1,
             .length = 4,
             .ttl = 60,
-            .length = 4
+            .data = ip
         };
         answer_sect[i] = rec;
     }
