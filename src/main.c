@@ -19,11 +19,11 @@ int main(int argc, char *argv[]) {
     printf("Logs from your program will appear here!\n");
 
     // Uncomment this block to pass the first stage
- 	int udpSocket, client_addr_len;
-	struct sockaddr_in clientAddress;
+ 	int udb_socket, client_addr_len;
+	struct sockaddr_in client_address;
 	
-	udpSocket = socket(AF_INET, SOCK_DGRAM, 0);
-	if (udpSocket == -1) {
+	udb_socket = socket(AF_INET, SOCK_DGRAM, 0);
+	if (udb_socket == -1) {
 		printf("Socket creation failed: %s...\n", strerror(errno));
 		return 1;
 	}
@@ -31,7 +31,7 @@ int main(int argc, char *argv[]) {
 	// Since the tester restarts your program quite often, setting REUSE_PORT
 	// ensures that we don't run into 'Address already in use' errors
 	int reuse = 1;
-	if (setsockopt(udpSocket, SOL_SOCKET, SO_REUSEPORT, &reuse, sizeof(reuse)) < 0) {
+	if (setsockopt(udb_socket, SOL_SOCKET, SO_REUSEPORT, &reuse, sizeof(reuse)) < 0) {
 		printf("SO_REUSEPORT failed: %s \n", strerror(errno));
 		return 1;
 	}
@@ -41,18 +41,18 @@ int main(int argc, char *argv[]) {
 									 .sin_addr = { htonl(INADDR_ANY) },
 									};
 	
-	if (bind(udpSocket, (struct sockaddr *) &serv_addr, sizeof(serv_addr)) != 0) {
+	if (bind(udb_socket, (struct sockaddr *) &serv_addr, sizeof(serv_addr)) != 0) {
 		printf("Bind failed: %s \n", strerror(errno));
 		return 1;
 	}
 
 	int bytesRead;
 	byte buffer[512];
-	socklen_t clientAddrLen = sizeof(clientAddress);
+	socklen_t clientAddrLen = sizeof(client_address);
 	
 	while (1) {
 		// Receive data
-		bytesRead = recvfrom(udpSocket, buffer, sizeof(buffer), 0, (struct sockaddr*)&clientAddress, &clientAddrLen);
+		bytesRead = recvfrom(udb_socket, buffer, sizeof(buffer), 0, (struct sockaddr*)&client_address, &clientAddrLen);
 		if (bytesRead == -1) {
 			perror("Error receiving data");
 			break;
@@ -71,13 +71,13 @@ int main(int argc, char *argv[]) {
 		*colon = 0;
 		data_buffer_t response_buff = forward_server(ip_port, port, buffer, bytesRead);
 		
-		if (sendto(udpSocket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
+		if (sendto(udb_socket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&client_address, sizeof(client_address)) == -1) {
 			perror("Failed to send response");
 		}
 		free(response_buff.buffer);
 	}
    
-   close(udpSocket);
+   close(udb_socket);
 
     return 0;
 }
