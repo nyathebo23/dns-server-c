@@ -62,14 +62,14 @@ int main(int argc, char *argv[]) {
 
 		printf("Received %d bytes: %s\n", bytesRead, buffer);
 		
-		// DNSMessage enc_msg = packet_parser(buffer, bytesRead);
-		// response_buff = packet_writer(enc_msg);
+		DNSMessage enc_msg = packet_parser(buffer, bytesRead);
+		data_buffer_t response_buff = packet_writer(enc_msg);
 	
-		char* ip_port = argv[2];
-		char* colon = strchr(ip_port, ':');
-		unsigned short port = (unsigned short)strtoul(colon+1, NULL, 10); 
-		*colon = 0;
-		data_buffer_t response_buff = forward_server(ip_port, port, buffer, bytesRead);
+		// char* ip_port = argv[2];
+		// char* colon = strchr(ip_port, ':');
+		// unsigned short port = (unsigned short)strtoul(colon+1, NULL, 10); 
+		// *colon = 0;
+		// data_buffer_t response_buff = forward_server(ip_port, port, buffer, bytesRead);
 		
 		if (sendto(udpSocket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
 			perror("Failed to send response");
