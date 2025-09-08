@@ -28,6 +28,7 @@ data_buffer_t forward_server(struct sockaddr_in resolver_addr, int sock, byte* b
     header_buff[4] = 0;
     header_buff[5] = 1;
     for (int i = 0; i < qstcount; i++) {
+        if (qstcount > 1) printf("hellllo\n");
         data_buffer_t answer_buff = get_answer_section(resolver_addr, sock, header_buff, question_sect[i]);
         size_answers += answer_buff.size;
         answer_buffs[i] = answer_buff;
@@ -72,8 +73,8 @@ data_buffer_t get_answer_section(struct sockaddr_in resolver_addr, int sock, byt
     if (sendto(sock, query_buffer, query_size, 0, (struct sockaddr*)&resolver_addr, sizeof(resolver_addr)) == -1) {
 		perror("Failed to send response");
 	}
-    unsigned short idq = to_unsigned_short(query_buffer[0], query_buffer[1]);
-    printf("query resolver id %d\n", idq);
+    // unsigned short idq = to_unsigned_short(query_buffer[0], query_buffer[1]);
+    // printf("query resolver id %d\n", idq);
     socklen_t resolv_addr_len = sizeof(resolver_addr);
     int bytes_read;
 
@@ -82,8 +83,8 @@ data_buffer_t get_answer_section(struct sockaddr_in resolver_addr, int sock, byt
     if (bytes_read == -1) {
         perror("Error receiving data");
     }
-    unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
-    printf(" resolver id %d\n", id);
+    // unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
+    // printf(" resolver id %d\n", id);
 
     printf("Received from resolver %d bytes: %s\n", bytes_read, buffer);
     if (bytes_read < offset) {
