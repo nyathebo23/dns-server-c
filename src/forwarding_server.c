@@ -17,9 +17,9 @@ data_buffer_t forward_server(char* ip, unsigned short port, byte* buffer, int si
         perror("ERROR opening socket");
         exit(1);
     } 
-    // int p = buffer[12];
+    int p = buffer[12];
 
-    // printf("%d %d %d %d %s\n", p, buffer[12 + p + 1], buffer[4], buffer[5], buffer + 13);
+    printf("%d %d %d %d %s\n", p, buffer[12 + p + 1], buffer[4], buffer[5], buffer + 13);
 
     struct sockaddr_in resolv_addr;
     memset(&resolv_addr, 0, sizeof(resolv_addr));
@@ -32,8 +32,8 @@ data_buffer_t forward_server(char* ip, unsigned short port, byte* buffer, int si
     }
     header_t header_sect = headersection_from_buffer(buffer);
     size_t qstcount = dual_byte_to_unsigned_short(header_sect.qdcount);
-    unsigned short id = dual_byte_to_unsigned_short(header_sect.id);
-    printf("id %d qstcount %d\n", id, qstcount);
+    // unsigned short id = dual_byte_to_unsigned_short(header_sect.id);
+    // printf("id %d qstcount %d\n", id, qstcount);
     question_t* question_sect = (question_t*) malloc(qstcount * sizeof(question_t));
     parse_question_section(12, question_sect, buffer, size);
 
@@ -89,8 +89,8 @@ data_buffer_t get_answer_section(struct sockaddr_in resolver_addr, int sock, byt
     if (sendto(sock, query_buffer, query_size, 0, (struct sockaddr*)&resolver_addr, sizeof(resolver_addr)) == -1) {
 		perror("Failed to send response");
 	}
-    unsigned short idq = to_unsigned_short(query_buffer[0], query_buffer[1]);
-    printf("query resolver id %d\n", idq);
+    // unsigned short idq = to_unsigned_short(query_buffer[0], query_buffer[1]);
+    // printf("query resolver id %d\n", idq);
     socklen_t resolv_addr_len = sizeof(resolver_addr);
     int bytes_read;
 
@@ -99,8 +99,8 @@ data_buffer_t get_answer_section(struct sockaddr_in resolver_addr, int sock, byt
     if (bytes_read == -1) {
         perror("Error receiving data");
     }
-    unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
-    printf(" resolver id %d\n", id);
+    // unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
+    // printf(" resolver id %d\n", id);
 
     printf("Received from resolver %d bytes: %s\n", bytes_read, buffer);
     if (bytes_read < offset) {
