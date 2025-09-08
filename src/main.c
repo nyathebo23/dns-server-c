@@ -8,9 +8,9 @@
 #include <unistd.h>
 #include "write.h"
 #include "parse.h"
+#include "forwarding_server.h"
 
-
-int main() {
+int main(int argc, char *argv[]) {
 	// Disable output buffering
 	setbuf(stdout, NULL);
  	setbuf(stderr, NULL);
@@ -59,16 +59,22 @@ int main() {
 		}
 	
 		buffer[bytesRead] = '\0';
-		unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
-		printf("c0 c1 id %d %d %d \n", buffer[0], buffer[1], id);
 
-		unsigned char c2 = (unsigned char)(id & 0xFF);
-		unsigned char c1 = (unsigned char)(id >> 8);
-		printf("c0 c1 %d %d \n", c1, c2);
 		printf("Received %d bytes: %s\n", bytesRead, buffer);
-	
-		DNSMessage enc_msg = packet_parser(buffer, bytesRead);
-		DataBuffer response_buff = packet_writer(enc_msg);
+		
+		DataBuffer response_buff;
+		if (argc == 1) {
+			DNSMessage enc_msg = packet_parser(buffer, bytesRead);
+			response_buff = packet_writer(enc_msg);
+		} 
+		else {
+			char* ip_port = argv[2];
+			char* colon = strchr(ip_port, ':');
+			unsigned short port = (unsigned short)strtoul(colon+1, NULL, 10); 
+			*colon = 0;
+			response_buff = forward_server(ip_port, port, buffer, bytesRead);
+		}
+		
 		
 		if (sendto(udpSocket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
 			perror("Failed to send response");

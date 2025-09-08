@@ -4,21 +4,7 @@
 #include <stdio.h>
 
 DNSMessage packet_parser(char *packet, int size) {
-    char opcode = (packet[2] << 1) >> 4;
-    bool rd = packet[2] % 2;
-    char rcode = opcode == 0 ? 0 : 4;
-    unsigned short id = to_unsigned_short(packet[0], packet[1]);
-    unsigned short qst_count = to_unsigned_short(packet[4], packet[5]);
-    Header header_sect = {
-        .id = id,
-        .qr = true, .opcode = opcode,
-        .aa = false, .tc = false, .rd = rd, .ra = 0, .z = 0,
-        .rcode = rcode,
-        .qdcount = qst_count,
-        .ancount = qst_count,
-        .arcount = 0,
-        .nscount = 0
-    };
+    Header header_sect = headersection_from_buffer(packet);
     if (size == 12) {
         DNSMessage msg = {
             .header = header_sect
@@ -26,18 +12,12 @@ DNSMessage packet_parser(char *packet, int size) {
         return msg;
     }
     
-    Question* question_sect = (Question*) malloc(qst_count * sizeof(Question));
-    size_t qname_len = strlen(packet + 12);
-    char* qname1 = (char*) malloc(qname_len);
-    memcpy(qname1, packet + 12, qname_len);
-    int ind = 0;
-    set_question_in_section(question_sect, &ind, &qname1, qname_len);
- 
-    parse_question_section(qname_len + 17, question_sect, packet, size);
+    Question* question_sect = (Question*) malloc(header_sect.qdcount * sizeof(Question));
+    parse_question_section(12, question_sect, packet, size);
     
-    Record* answer_sect = (Record*) malloc(qst_count * sizeof(Record));
+    Record* answer_sect = (Record*) malloc(header_sect.qdcount * sizeof(Record));
     char ip[4] = {'8', '8', '8', '8'};
-    for (int i = 0; i < qst_count; i++) {
+    for (int i = 0; i < header_sect.qdcount; i++) {
         Record rec = {
             .rname = question_sect[i].qname,
             .rclass = 1,
@@ -56,11 +36,30 @@ DNSMessage packet_parser(char *packet, int size) {
     return msg;
 }
 
+Header headersection_from_buffer(char* packet) {
+    char opcode = (packet[2] << 1) >> 4;
+    bool rd = packet[2] % 2;
+    char rcode = opcode == 0 ? 0 : 4;
+    unsigned short id = to_unsigned_short(packet[0], packet[1]);
+    unsigned short qst_count = to_unsigned_short(packet[4], packet[5]);
+    Header header_sect = {
+        .id = id,
+        .qr = true, .opcode = opcode,
+        .aa = false, .tc = false, .rd = rd, .ra = 0, .z = 0,
+        .rcode = rcode,
+        .qdcount = qst_count,
+        .ancount = qst_count,
+        .arcount = 0,
+        .nscount = 0
+    };
+    return header_sect;
+}
+
 void parse_question_section(int start_offset, Question* qst_section, char *packet, int size) {
     int ind = start_offset;
     char* qst_labels;
     size_t new_qst_size = 0;
-    int qst_num = 1;
+    int qst_num = 0;
     while (ind < size)
     {   
         printf("ind %d newqstsize %d ", ind, new_qst_size);
