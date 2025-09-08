@@ -67,6 +67,7 @@ void parse_question_section(int start_offset, question_t* qst_section, byte *pac
     while (ind < size)
     {   
         if ((packet[ind] >> 6) == 3 ) {
+            printf("hih\n");
             unsigned short offset = to_unsigned_short(((packet[ind] << 2) >> 2), packet[ind+1]);
             ind += 6;
             size_t qnamelen = strlen(packet + offset);
@@ -86,7 +87,7 @@ void parse_question_section(int start_offset, question_t* qst_section, byte *pac
                 continue;
             }
             labelsize += 1;
-            // printf("ind %d newqstsize %d labsize %d \n", ind, new_qst_size, labelsize);
+            if (qst_num > 0) printf("ind %d newqstsize %d labsize %d \n", ind, new_qst_size, labelsize);
             qst_labels = (char*)realloc(qst_labels, new_qst_size + labelsize);
             memcpy(qst_labels + new_qst_size, packet + ind, labelsize);
             new_qst_size += labelsize;
