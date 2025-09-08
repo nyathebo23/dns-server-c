@@ -85,8 +85,11 @@ int main(int argc, char *argv[]) {
 		// data_buffer_t response_buff = packet_writer(enc_msg);
 
 		data_buffer_t response_buff = forward_server(resolv_addr, sock_resolver_udp, buffer, bytesRead);
-		if ((response_buff.buffer[0] != buffer[0]) || (response_buff.buffer[1] != buffer[1])) {
-			printf("azzzzza");
+		// if ((response_buff.buffer[0] != buffer[0]) || (response_buff.buffer[1] != buffer[1])) {
+		// 	printf("azzzzza");
+		// }
+		if (bytesRead == 33) {
+			printf("aze %d %d %d %d\n", buffer[0], buffer[1], response_buff.buffer[0], response_buff.buffer[1]);
 		}
 		if (sendto(udb_socket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&client_address, sizeof(client_address)) == -1) {
 			perror("Failed to send response");
