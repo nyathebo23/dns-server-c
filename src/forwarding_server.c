@@ -28,7 +28,6 @@ DataBuffer forward_server(char* ip, unsigned short port, char* buffer, int size)
     }
     Header header_sect = headersection_from_buffer(buffer);
     
-    printf("b0 %d b1 %d id %d \n", buffer[0], buffer[1], header_sect.id);
     Question* question_sect = (Question*) malloc(header_sect.qdcount * sizeof(Question));
     parse_question_section(12, question_sect, buffer, size);
 
@@ -61,7 +60,6 @@ DataBuffer forward_server(char* ip, unsigned short port, char* buffer, int size)
         offset += answer_buffs[i].size;
         free(answer_buffs[i].buffer);
     }
-    printf("b0 %d b1 %d \n", response[0], response[1]);
 
     DataBuffer buff = {
         .buffer = response,
@@ -93,7 +91,7 @@ DataBuffer get_answer_section(struct sockaddr_in resolver_addr, int sock, char* 
     if (bytes_read == -1) {
         perror("Error receiving data");
     }
-
+    printf("Received from resolver %d bytes: %s\n", bytes_read, buffer);
     if (bytes_read < offset) {
         perror("bytes received less than bytes expected");
     }
