@@ -69,6 +69,7 @@ int main() {
 		if (sendto(udpSocket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
 			perror("Failed to send response");
 		}
+		free(response_buff.buffer);
 	}
    
    close(udpSocket);

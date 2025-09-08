@@ -121,7 +121,7 @@ str encode_domain_name(str domain_name) {
 }
 
 void set_buffer_data(size_t* offset, size_t size, char* buffer, char* data) {
-    char* arr = malloc(size);
+    char* arr = (char*)malloc(size);
     int i;
     for (i = 0; i < size; i++) {
         arr[i] = data[size-i-1];
