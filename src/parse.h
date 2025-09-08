@@ -3,10 +3,10 @@
 #include "structs_decl.h"
 
 
-Header headersection_from_buffer(char* packet);
-void set_question_in_section(Question* section, int* index, char** qst_labels, size_t labels_size, unsigned short qclass);
-void parse_question_section(int start_offset, Question* qst_section, char *packet, int size);
-DNSMessage packet_parser(char *packet, int size);
-unsigned short to_unsigned_short(char c1, char c2);
+header_t headersection_from_buffer(byte* packet);
+void set_question_in_section(question_t* section, int* index, char** qst_labels, size_t labels_size, dual_byte qclass);
+void parse_question_section(int start_offset, question_t* qst_section, byte *packet, int size);
+DNSMessage packet_parser(byte *packet, int size);
+unsigned short to_unsigned_short(byte c1, byte c2);
 
 #endif

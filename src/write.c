@@ -3,20 +3,20 @@
 #include "write.h"
 #include <stdio.h>
 
-DataBuffer packet_writer(DNSMessage msg) {
-    Header header_section = msg.header;
-    int qst_count = dualchar_to_unsigned_short(header_section.qdcount);
-    int answer_count = dualchar_to_unsigned_short(header_section.ancount);
+data_buffer_t packet_writer(DNSMessage msg) {
+    header_t header_section = msg.header;
+    int qst_count = dual_byte_to_unsigned_short(header_section.qdcount);
+    int answer_count = dual_byte_to_unsigned_short(header_section.ancount);
 
-    DataBuffer qst_buff = questions_buffer(msg.question_section, qst_count);
-    DataBuffer ans_buff = records_buffer(msg.answer_section, answer_count);
-    char* header_buff = header_buffer(header_section);
+    data_buffer_t qst_buff = questions_buffer(msg.question_section, qst_count);
+    data_buffer_t ans_buff = records_buffer(msg.answer_section, answer_count);
+    byte* header_buff = header_buffer(header_section);
     size_t packet_size = 12 + qst_buff.size + ans_buff.size;
-    char* response = (char*) malloc(packet_size);
+    byte* response = (byte*) malloc(packet_size);
     memcpy(response, header_buff, 12);
     memcpy(response + 12, qst_buff.buffer, qst_buff.size);
     memcpy(response + 12 + qst_buff.size, ans_buff.buffer, ans_buff.size);
-    DataBuffer buff = {
+    data_buffer_t buff = {
         .buffer = response,
         .size = packet_size     
     };
@@ -26,15 +26,15 @@ DataBuffer packet_writer(DNSMessage msg) {
     return buff;
 }
 
-char* header_buffer(Header header_section) {
-    char* header_data = (char*) malloc(12 * sizeof(char));
+byte* header_buffer(header_t header_section) {
+    byte* header_data = (byte*) malloc(12 * sizeof(byte));
     size_t offset = 0;
-    header_data[offset] = header_section.id.high_char;
-    header_data[offset+1] = header_section.id.low_char;
+    header_data[offset] = header_section.id.high_byte;
+    header_data[offset+1] = header_section.id.low_byte;
     offset += 2;
-    char third_byte = ((char)header_section.qr << 7) | (header_section.opcode << 3) 
-    | ((char)header_section.aa << 2) | ((char)header_section.tc << 1) | (char)header_section.rd;
-    char fourth_byte = ((char)header_section.ra << 7) | (header_section.z << 4) | header_section.rcode;
+    byte third_byte = ((byte)header_section.qr << 7) | (header_section.opcode << 3) 
+    | ((byte)header_section.aa << 2) | ((byte)header_section.tc << 1) | (byte)header_section.rd;
+    byte fourth_byte = ((byte)header_section.ra << 7) | (header_section.z << 4) | header_section.rcode;
     header_data[2] = third_byte;
     header_data[3] = fourth_byte;
     offset += 2;
@@ -46,15 +46,15 @@ char* header_buffer(Header header_section) {
     return header_data;
 }
 
-DataBuffer questions_buffer(Question* question_sect, int count) {
+data_buffer_t questions_buffer(question_t* question_sect, int count) {
     size_t qst_sect_size = 0;
     for (int i = 0; i < count; i++) {
         qst_sect_size += question_sect[i].qname.length + 5;
     }
-    char *buffer = (char*) malloc(qst_sect_size);
+    byte *buffer = (byte*) malloc(qst_sect_size);
     size_t offset = 0;
     for (int i = 0; i < count; i++) {
-        Question question = question_sect[i];
+        question_t question = question_sect[i];
         memcpy(buffer + offset, question.qname.value, question.qname.length);
         offset += question.qname.length;
         buffer[offset] = 0;
@@ -62,22 +62,22 @@ DataBuffer questions_buffer(Question* question_sect, int count) {
         set_ushort_on_buffer(&offset, buffer, question.qtype);
         set_ushort_on_buffer(&offset, buffer, question.qclass);
     }
-    DataBuffer buff = {
+    data_buffer_t buff = {
         .buffer = buffer,
         .size = qst_sect_size     
     };
     return buff;
 } 
 
-DataBuffer records_buffer(Record* record_sect, int count) {
+data_buffer_t records_buffer(record_t* record_sect, int count) {
     size_t rec_sect_size = 0;
     for (int i = 0; i < count; i++) {
         rec_sect_size += record_sect[i].rname.length + 15;
     }
-    char *buffer = (char*) malloc(rec_sect_size);
+    byte *buffer = (byte*) malloc(rec_sect_size);
     size_t offset = 0;
     for (int i = 0; i < count; i++) {
-        Record record = record_sect[i];
+        record_t record = record_sect[i];
         memcpy(buffer + offset, record.rname.value, record.rname.length);
         offset += record.rname.length;
         buffer[offset] = 0;
@@ -89,7 +89,7 @@ DataBuffer records_buffer(Record* record_sect, int count) {
         memcpy(buffer + offset, record.data, 4);
         offset += 4;
     }
-    DataBuffer buff = {
+    data_buffer_t buff = {
         .buffer = buffer,
         .size = rec_sect_size     
     };
@@ -123,20 +123,20 @@ str encode_domain_name(str domain_name) {
     return enc_str;
 }
 
-unsigned short dualchar_to_unsigned_short(DualChar c) {
-    return ((unsigned short)(unsigned char)c.high_char << 8) | (unsigned char)c.low_char;
+unsigned short dual_byte_to_unsigned_short(dual_byte c) {
+    return ((unsigned short)c.high_byte << 8) | c.low_byte;
 }
 
-void set_ushort_on_buffer(size_t* offset, char* buffer, DualChar data) {
-    buffer[*offset] = data.high_char;
-    buffer[*offset + 1] = data.low_char;
+void set_ushort_on_buffer(size_t* offset, byte* buffer, dual_byte data) {
+    buffer[*offset] = data.high_byte;
+    buffer[*offset + 1] = data.low_byte;
     *offset += 2;
 }
 
-void set_uint_on_buffer(size_t* offset, char* buffer, unsigned int data) {
-    char byte_array[4]; 
+void set_uint_on_buffer(size_t* offset, byte* buffer, unsigned int data) {
+    byte byte_array[4]; 
     for (size_t i = 0; i < 4; i++) {
-        byte_array[i] = (char)((data >> (i * 8)) & 0xFF);
+        byte_array[i] = (byte)((data >> (i * 8)) & 0xFF);
     }
     memcpy(buffer + *offset, byte_array, 4);
     *offset += 4;

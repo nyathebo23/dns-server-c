@@ -4,61 +4,63 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-typedef struct DualChar {
-    char high_char;
-    char low_char;
-} DualChar;
+typedef unsigned char byte;
 
-typedef struct Header {
-    DualChar id;
+typedef struct dual_byte {
+    byte high_byte;
+    byte low_byte;
+} dual_byte;
+
+typedef struct header_t {
+    dual_byte id;
     bool qr;
-    char opcode;
+    byte opcode;
     bool aa;    
     bool tc;
     bool rd;    
     bool ra;
-    char z;
-    char rcode;    
-    DualChar qdcount;
-    DualChar ancount;
-    DualChar nscount;
-    DualChar arcount;
-} Header;
+    byte z;
+    byte rcode;    
+    dual_byte qdcount;
+    dual_byte ancount;
+    dual_byte nscount;
+    dual_byte arcount;
+} header_t;
 
 typedef struct str {
     char* value;
     size_t length;
 } str;
 
-typedef struct Question {
+typedef struct question_t {
     str qname;
-    DualChar qtype;
-    DualChar qclass;
-} Question;
+    dual_byte qtype;
+    dual_byte qclass;
+} question_t;
 
-typedef struct Record
+typedef struct record_t
 {
     str rname;
-    DualChar rtype;
-    DualChar rclass;
+    dual_byte rtype;
+    dual_byte rclass;
     unsigned int ttl;
-    DualChar length;
-    char* data;
-} Record;
+    dual_byte length;
+    byte* data;
+} record_t;
 
-typedef struct DataBuffer {
-    char* buffer;
+typedef struct data_buffer_t {
+    byte* buffer;
     size_t size;
-} DataBuffer;
+} data_buffer_t;
 
 
 typedef struct DNSMessage
 {
-    Header header;
-    Question* question_section;
-    Record* answer_section;
-    Record* authority_section;
-    Record* additionnal_section;
+    header_t header;
+    question_t* question_section;
+    record_t* answer_section;
+    record_t* authority_section;
+    record_t* additionnal_section;
 } DNSMessage;
 
 

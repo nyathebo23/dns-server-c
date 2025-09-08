@@ -11,7 +11,7 @@
 #include "parse.h"
 #include "forwarding_server.h"
 
-DataBuffer forward_server(char* ip, unsigned short port, char* buffer, int size) {
+data_buffer_t forward_server(char* ip, unsigned short port, byte* buffer, int size) {
     int sock_udp = socket(AF_INET, SOCK_DGRAM, 0);
     if (sock_udp < 0) {
         perror("ERROR opening socket");
@@ -30,29 +30,29 @@ DataBuffer forward_server(char* ip, unsigned short port, char* buffer, int size)
         perror("Invalid address or Address not supported");
         exit(1);
     }
-    Header header_sect = headersection_from_buffer(buffer);
-    size_t qstcount = dualchar_to_unsigned_short(header_sect.qdcount);
-    Question* question_sect = (Question*) malloc(qstcount * sizeof(Question));
+    header_t header_sect = headersection_from_buffer(buffer);
+    size_t qstcount = dualbyte_to_unsigned_short(header_sect.qdcount);
+    question_t* question_sect = (question_t*) malloc(qstcount * sizeof(question_t));
     parse_question_section(12, question_sect, buffer, size);
 
-    DataBuffer* answer_buffs = (DataBuffer*)malloc(qstcount * sizeof(DataBuffer));
+    data_buffer_t* answer_buffs = (data_buffer_t*)malloc(qstcount * sizeof(data_buffer_t));
     size_t size_answers = 0;
 
-    char header_buff[12];
+    byte header_buff[12];
     memcpy(header_buff, buffer, 12);
     header_buff[4] = 0;
     header_buff[5] = 1;
     for (int i = 0; i < qstcount; i++) {
-        DataBuffer answer_buff = get_answer_section(resolv_addr, sock_udp, header_buff, question_sect[i]);
+        data_buffer_t answer_buff = get_answer_section(resolv_addr, sock_udp, header_buff, question_sect[i]);
         size_answers += answer_buff.size;
         answer_buffs[i] = answer_buff;
     }
 
-    DataBuffer qst_buff = questions_buffer(question_sect, qstcount);
+    data_buffer_t qst_buff = questions_buffer(question_sect, qstcount);
     size_t packet_size = 12 + qst_buff.size + size_answers;
 
-    char* response = (char*) malloc(packet_size);
-    char* head_sect_buffer = header_buffer(header_sect);
+    byte* response = (byte*) malloc(packet_size);
+    byte* head_sect_buffer = header_buffer(header_sect);
     memcpy(response, head_sect_buffer, 12);
     memcpy(response + 12, qst_buff.buffer, qst_buff.size);
     free(head_sect_buffer);
@@ -65,7 +65,7 @@ DataBuffer forward_server(char* ip, unsigned short port, char* buffer, int size)
         free(answer_buffs[i].buffer);
     }
 
-    DataBuffer buff = {
+    data_buffer_t buff = {
         .buffer = response,
         .size = packet_size     
     };
@@ -73,9 +73,9 @@ DataBuffer forward_server(char* ip, unsigned short port, char* buffer, int size)
 };
 
 
-DataBuffer get_answer_section(struct sockaddr_in resolver_addr, int sock, char* header_buff, Question question) {
+data_buffer_t get_answer_section(struct sockaddr_in resolver_addr, int sock, byte* header_buff, question_t question) {
     size_t query_size = question.qname.length + 17;
-    char* query_buffer = (char*) malloc(query_size);
+    byte* query_buffer = (byte*) malloc(query_size);
     memcpy(query_buffer, header_buff, 12);
     size_t offset = 12;
     memcpy(query_buffer + offset, question.qname.value, question.qname.length);
@@ -90,7 +90,7 @@ DataBuffer get_answer_section(struct sockaddr_in resolver_addr, int sock, char* 
     socklen_t resolv_addr_len = sizeof(resolver_addr);
     int bytes_read;
 
-    char buffer[512];
+    byte buffer[512];
     bytes_read = recvfrom(sock, buffer, sizeof(buffer), 0, (struct sockaddr*)&resolver_addr, &resolv_addr_len);
     if (bytes_read == -1) {
         perror("Error receiving data");
@@ -104,9 +104,9 @@ DataBuffer get_answer_section(struct sockaddr_in resolver_addr, int sock, char* 
     // printf("size ans11 %d %s %d\n", size_answer, question.qname.value, question.qname.length);
     // int p = buffer[12];
     // printf("%d %d %d %d %s\n", p, buffer[12 + p + 1], buffer[4], buffer[5], buffer + 13);
-    char* answer_buffer = (char*) malloc(size_answer);
+    byte* answer_buffer = (byte*) malloc(size_answer);
     memcpy(answer_buffer, buffer + offset, size_answer);
-    DataBuffer buff = {
+    data_buffer_t buff = {
         .buffer = answer_buffer,
         .size = size_answer
     };
