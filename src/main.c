@@ -60,7 +60,7 @@ int main(int argc, char *argv[]) {
 	resolv_addr.sin_family = AF_INET;
 	resolv_addr.sin_port = htons(port); 
 
-	if (inet_pton(AF_INET, ip, &resolv_addr.sin_addr) <= 0) {
+	if (inet_pton(AF_INET, ip_port, &resolv_addr.sin_addr) <= 0) {
 		perror("Invalid address or Address not supported");
 		exit(1);
 	}
