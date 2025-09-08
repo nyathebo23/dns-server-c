@@ -24,7 +24,7 @@ DNSMessage packet_parser(char *packet, int size) {
         };
         return msg;
     }
-    
+
     Question* question_sect = (Question*) malloc(qst_count * sizeof(Question));
     size_t qname_len = strlen(packet + 12);
     char* qname1 = (char*) malloc(qname_len);
@@ -106,5 +106,7 @@ void set_question_in_section(Question* section, int* index, char** qst_labels, s
 
 
 unsigned short to_unsigned_short(char c1, char c2) {
-    return (unsigned short)(c1 << 8) | c2;
+    char high_byte = c1;
+    char low_byte = c2;
+    return (unsigned short)(high_byte << 8) | low_byte;
 }
