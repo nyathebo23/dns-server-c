@@ -67,8 +67,9 @@ void parse_question_section(int start_offset, question_t* qst_section, byte *pac
     while (ind < size)
     {   
         if ((packet[ind] >> 6) == 3 ) {
-            printf("hih\n");
+            
             unsigned short offset = to_unsigned_short(((packet[ind] << 2) >> 2), packet[ind+1]);
+            printf("hih %d\n", offset);
             ind += 6;
             size_t qnamelen = strlen(packet + offset);
             qst_labels = (char*)realloc(qst_labels, new_qst_size + qnamelen);
