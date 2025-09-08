@@ -7,9 +7,8 @@ DNSMessage packet_parser(char *packet, int size) {
     char opcode = (packet[2] << 1) >> 4;
     bool rd = packet[2] % 2;
     char rcode = opcode == 0 ? 0 : 4;
-    unsigned short qst_count = to_unsigned_short(packet[4], packet[5]);
     unsigned short id = to_unsigned_short(packet[0], packet[1]);
-    printf("id2 %d ", id);
+    unsigned short qst_count = to_unsigned_short(packet[4], packet[5]);
     Header header_sect = {
         .id = id,
         .qr = true, .opcode = opcode,
