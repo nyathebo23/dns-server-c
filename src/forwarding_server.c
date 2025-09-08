@@ -97,7 +97,7 @@ DataBuffer get_answer_section(struct sockaddr_in resolver_addr, int sock, char* 
     }
 
     size_t size_answer = (size_t)bytes_read - offset;
-    printf("size ans %d %s\n", size_answer, question.qname.value);
+    printf("size ans %d %s %d\n", size_answer, question.qname.value, question.qname.length);
     char* answer_buffer = (char*) malloc(size_answer);
     memcpy(answer_buffer, buffer + offset, size_answer);
     DataBuffer buff = {
