@@ -17,9 +17,9 @@ data_buffer_t forward_server(char* ip, unsigned short port, byte* buffer, int si
         perror("ERROR opening socket");
         exit(1);
     } 
-    int p = buffer[12];
+    // int p = buffer[12];
 
-    printf("%d %d %d %d %s\n", p, buffer[12 + p + 1], buffer[4], buffer[5], buffer + 13);
+    // printf("%d %d %d %d %s\n", p, buffer[12 + p + 1], buffer[4], buffer[5], buffer + 13);
 
     struct sockaddr_in resolv_addr;
     memset(&resolv_addr, 0, sizeof(resolv_addr));
