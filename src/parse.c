@@ -18,7 +18,7 @@ DNSMessage packet_parser(byte *packet, int size) {
     parse_question_section(12, question_sect, packet, size);
     
     record_t* answer_sect = (record_t*) malloc(qstcount* sizeof(record_t));
-    byte ip[4] = {'8', '8', '8', '8'};
+    byte ip[4] = {8, 8, 8, 8};
 
     for (int i = 0; i < qstcount; i++) {
         record_t rec = {
