@@ -99,9 +99,9 @@ data_buffer_t get_answer_section(struct sockaddr_in resolver_addr, int sock, byt
     }
 
     size_t size_answer = (size_t)bytes_read - offset;
-    // printf("size ans11 %d %s %d\n", size_answer, question.qname.value, question.qname.length);
-    // int p = buffer[12];
-    // printf("%d %d  %s\n", p, buffer[12 + p + 1],  buffer + 13);
+    printf("size ans11 %d %s %d\n", size_answer, question.qname.value, question.qname.length);
+    int p = buffer[12];
+    printf("%d %d  %s\n", p, buffer[12 + p + 1],  buffer + 13);
     byte* answer_buffer = (byte*) malloc(size_answer);
     memcpy(answer_buffer, buffer + offset, size_answer);
     data_buffer_t buff = {
