@@ -50,8 +50,8 @@ int main(int argc, char *argv[]) {
 	char* colon = strchr(ip_port, ':');
 	unsigned short port = (unsigned short)strtoul(colon+1, NULL, 10); 
 	*colon = 0;
-	int sock_udp = socket(AF_INET, SOCK_DGRAM, 0);
-	if (sock_udp < 0) {
+	int sock_resolver_udp = socket(AF_INET, SOCK_DGRAM, 0);
+	if (sock_resolver_udp < 0) {
 		perror("ERROR opening socket");
 		exit(1);
 	} 
@@ -86,7 +86,7 @@ int main(int argc, char *argv[]) {
 		unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
 		printf("start id %d \n", id);
 
-		data_buffer_t response_buff = forward_server(resolv_addr, port, buffer, bytesRead);
+		data_buffer_t response_buff = forward_server(resolv_addr, sock_resolver_udp, buffer, bytesRead);
 		
 		if (sendto(udb_socket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&client_address, sizeof(client_address)) == -1) {
 			perror("Failed to send response");
