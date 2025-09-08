@@ -59,7 +59,7 @@ DataBuffer forward_server(char* ip, unsigned short port, char* buffer, int size)
         .buffer = response,
         .size = packet_size     
     };
-    return buff
+    return buff;
 };
 
 
@@ -70,7 +70,7 @@ DataBuffer get_answer_section(struct sockaddr_in resolver_addr, int sock, char* 
     size_t offset = 12;
     memcpy(query_buffer + offset, question.qname.value, question.qname.length);
     offset += question.qname.length;
-    buffer[offset] = 0;
+    query_buffer[offset] = 0;
     offset += 1;
     set_ushort_on_buffer(&offset, query_buffer, question.qtype);
     set_ushort_on_buffer(&offset, query_buffer, question.qclass);
