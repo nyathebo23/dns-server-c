@@ -47,7 +47,7 @@ DataBuffer forward_server(char* ip, unsigned short port, char* buffer, int size)
     char* response = (char*) malloc(packet_size);
     memcpy(response, header_buff, 12);
     memcpy(response + 12, qst_buff.buffer, qst_buff.size);
-    free(header_buff);
+
     free(qst_buff.buffer);
     size_t offset = 12 + qst_buff.size;
     for (int i = 0; i < header_sect.qdcount; i++) {

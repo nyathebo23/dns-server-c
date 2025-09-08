@@ -62,7 +62,7 @@ void parse_question_section(int start_offset, Question* qst_section, char *packe
     int qst_num = 0;
     while (ind < size)
     {   
-        printf("ind %d newqstsize %d ", ind, new_qst_size);
+        
         if ((packet[ind] >> 6) == 3 ) {
             unsigned short offset = to_unsigned_short(((packet[ind] << 2) >> 2), packet[ind+1]);
             ind += 6;
@@ -73,6 +73,7 @@ void parse_question_section(int start_offset, Question* qst_section, char *packe
             new_qst_size = 0;
         }
         else {
+            printf("ind %d newqstsize %d ", ind, new_qst_size);
             size_t labelsize = packet[ind];
             if (labelsize == 0) {
                 ind += 5;
