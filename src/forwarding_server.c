@@ -31,7 +31,7 @@ data_buffer_t forward_server(char* ip, unsigned short port, byte* buffer, int si
         exit(1);
     }
     header_t header_sect = headersection_from_buffer(buffer);
-    size_t qstcount = dualbyte_to_unsigned_short(header_sect.qdcount);
+    size_t qstcount = dual_byte_to_unsigned_short(header_sect.qdcount);
     question_t* question_sect = (question_t*) malloc(qstcount * sizeof(question_t));
     parse_question_section(12, question_sect, buffer, size);
 
