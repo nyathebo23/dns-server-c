@@ -84,7 +84,7 @@ void parse_question_section(int start_offset, Question* qst_section, char *packe
             qst_labels = (char*)realloc(qst_labels, new_qst_size + labelsize);
             memcpy(qst_labels + new_qst_size, packet + ind, labelsize);
             new_qst_size += labelsize;
-            ind += labelsize + 4;
+            ind += labelsize;
         }
     }
 }
