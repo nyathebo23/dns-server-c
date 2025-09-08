@@ -17,10 +17,12 @@ data_buffer_t forward_server(struct sockaddr_in resolver_addr, int sock, byte* b
     size_t qstcount = dual_byte_to_unsigned_short(header_sect.qdcount);
     // unsigned short id = dual_byte_to_unsigned_short(header_sect.id);
     // printf("id %d qstcount %d\n", id, qstcount);
+    if (qstcount == 0) {
+        return header_buffer(header_sect);
+    }
     question_t* question_sect = (question_t*) malloc(qstcount * sizeof(question_t));
-    if (qstcount > 1) printf("hellllo000\n");
+
     parse_question_section(12, question_sect, buffer, size);
-    if (qstcount > 1) printf("hellllo111\n");
 
     data_buffer_t* answer_buffs = (data_buffer_t*)malloc(qstcount * sizeof(data_buffer_t));
     size_t size_answers = 0;

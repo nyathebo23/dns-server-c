@@ -83,8 +83,6 @@ int main(int argc, char *argv[]) {
 		
 		// DNSMessage enc_msg = packet_parser(buffer, bytesRead);
 		// data_buffer_t response_buff = packet_writer(enc_msg);
-		unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
-		printf("start id %d \n", id);
 
 		data_buffer_t response_buff = forward_server(resolv_addr, sock_resolver_udp, buffer, bytesRead);
 		
