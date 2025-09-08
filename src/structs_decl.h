@@ -4,8 +4,13 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+typedef struct DualChar {
+    char high_char;
+    char low_char;
+} DualChar;
+
 typedef struct Header {
-    unsigned short id;
+    DualChar id;
     bool qr;
     char opcode;
     bool aa;    
@@ -14,10 +19,10 @@ typedef struct Header {
     bool ra;
     char z;
     char rcode;    
-    unsigned short qdcount;
-    unsigned short ancount;
-    unsigned short nscount;
-    unsigned short arcount;
+    DualChar qdcount;
+    DualChar ancount;
+    DualChar nscount;
+    DualChar arcount;
 } Header;
 
 typedef struct str {
@@ -27,17 +32,17 @@ typedef struct str {
 
 typedef struct Question {
     str qname;
-    unsigned short qtype;
-    unsigned short qclass;
+    DualChar qtype;
+    DualChar qclass;
 } Question;
 
 typedef struct Record
 {
     str rname;
-    unsigned short rtype;
-    unsigned short rclass;
+    DualChar rtype;
+    DualChar rclass;
     unsigned int ttl;
-    unsigned short length;
+    DualChar length;
     char* data;
 } Record;
 
@@ -55,6 +60,10 @@ typedef struct DNSMessage
     Record* authority_section;
     Record* additionnal_section;
 } DNSMessage;
+
+unsigned short dualchar_to_unsigned_short(DualChar c) {
+    return ((unsigned short)(unsigned char)c.high_char << 8) | (unsigned char)c.low_char;
+}
 
 
 #endif

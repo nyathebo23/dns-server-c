@@ -5,8 +5,8 @@
 
 DataBuffer packet_writer(DNSMessage msg) {
     Header header_section = msg.header;
-    int qst_count = header_section.qdcount;
-    int answer_count = header_section.ancount;
+    int qst_count = dualchar_to_unsigned_short(header_section.qdcount);
+    int answer_count = dualchar_to_unsigned_short(header_section.ancount);
 
     DataBuffer qst_buff = questions_buffer(msg.question_section, qst_count);
     DataBuffer ans_buff = records_buffer(msg.answer_section, answer_count);
@@ -29,13 +29,16 @@ DataBuffer packet_writer(DNSMessage msg) {
 char* header_buffer(Header header_section) {
     char* header_data = (char*) malloc(12 * sizeof(char));
     size_t offset = 0;
-    set_ushort_on_buffer(&offset, header_data, header_section.id);    
+    header_data[offset] = header_section.id.high_char;
+    header_data[offset+1] = header_section.id.low_char;
+    offset += 2;
     char third_byte = ((char)header_section.qr << 7) | (header_section.opcode << 3) 
     | ((char)header_section.aa << 2) | ((char)header_section.tc << 1) | (char)header_section.rd;
     char fourth_byte = ((char)header_section.ra << 7) | (header_section.z << 4) | header_section.rcode;
     header_data[2] = third_byte;
     header_data[3] = fourth_byte;
     offset += 2;
+
     set_ushort_on_buffer(&offset, header_data, header_section.qdcount);    
     set_ushort_on_buffer(&offset, header_data, header_section.ancount);    
     set_ushort_on_buffer(&offset, header_data, header_section.nscount);    
@@ -120,11 +123,9 @@ str encode_domain_name(str domain_name) {
     return enc_str;
 }
 
-void set_ushort_on_buffer(size_t* offset, char* buffer, unsigned short data) {
-    char c2 = (data & 0xFF);
-    char c1 = data >> 8;
-    buffer[*offset] = c1;
-    buffer[*offset + 1] = c2;
+void set_ushort_on_buffer(size_t* offset, char* buffer, DualChar data) {
+    buffer[*offset] = data.high_char;
+    buffer[*offset + 1] = data.low_char;
     *offset += 2;
 }
 

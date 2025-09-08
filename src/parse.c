@@ -3,6 +3,8 @@
 #include "parse.h"
 #include <stdio.h>
 
+const DualChar dual_char_null = {.high_char = 0, .low_char = 0};
+
 DNSMessage packet_parser(char *packet, int size) {
     Header header_sect = headersection_from_buffer(packet);
     if (size == 12) {
@@ -11,18 +13,19 @@ DNSMessage packet_parser(char *packet, int size) {
         };
         return msg;
     }
-    
-    Question* question_sect = (Question*) malloc(header_sect.qdcount * sizeof(Question));
+    size_t qstcount = dualchar_to_unsigned_short(header_sect.qdcount);
+    Question* question_sect = (Question*) malloc(qstcount * sizeof(Question));
     parse_question_section(12, question_sect, packet, size);
     
-    Record* answer_sect = (Record*) malloc(header_sect.qdcount * sizeof(Record));
+    Record* answer_sect = (Record*) malloc(qstcount* sizeof(Record));
     char ip[4] = {'8', '8', '8', '8'};
-    for (int i = 0; i < header_sect.qdcount; i++) {
+
+    for (int i = 0; i < qstcount; i++) {
         Record rec = {
             .rname = question_sect[i].qname,
-            .rclass = 1,
-            .rtype = 1,
-            .length = 4,
+            .rclass = {.high_char = 0, .low_char = 1},
+            .rtype = {.high_char = 0, .low_char = 1},
+            .length = {.high_char = 0, .low_char = 4},
             .ttl = 60,
             .data = ip
         };
@@ -40,17 +43,18 @@ Header headersection_from_buffer(char* packet) {
     char opcode = (packet[2] << 1) >> 4;
     bool rd = packet[2] % 2;
     char rcode = opcode == 0 ? 0 : 4;
-    unsigned short id = to_unsigned_short(packet[0], packet[1]);
-    unsigned short qst_count = to_unsigned_short(packet[4], packet[5]);
+
+    DualChar qstcount = {.high_char = packet[4], .low_char = packet[5]};
+
     Header header_sect = {
-        .id = id,
+        .id = {.high_char = packet[0], .low_char = packet[1]},
         .qr = true, .opcode = opcode,
         .aa = false, .tc = false, .rd = rd, .ra = 0, .z = 0,
         .rcode = rcode,
-        .qdcount = qst_count,
-        .ancount = qst_count,
-        .arcount = 0,
-        .nscount = 0
+        .qdcount = qstcount,
+        .ancount = qstcount,
+        .arcount = dual_char_null,
+        .nscount = dual_char_null
     };
     return header_sect;
 }
@@ -99,7 +103,7 @@ void set_question_in_section(Question* section, int* index, char** qst_labels,
     };
     Question q = {
         .qname = qname_str,
-        .qtype = 1,
+        .qtype = {.high_char = 0, .low_char = 1},
         .qclass = qclass
     };
     section[*index] = q;
@@ -107,6 +111,3 @@ void set_question_in_section(Question* section, int* index, char** qst_labels,
     *index += 1;
 }
 
-unsigned short to_unsigned_short(char c1, char c2) {
-    return ((unsigned short)(unsigned char)c1 << 8) | (unsigned char)c2;
-}
