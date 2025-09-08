@@ -57,7 +57,7 @@ Header headersection_from_buffer(char* packet) {
 
 void parse_question_section(int start_offset, Question* qst_section, char *packet, int size) {
     int ind = start_offset;
-    char* qst_labels;
+    char* qst_labels = NULL;
     size_t new_qst_size = 0;
     int qst_num = 0;
     while (ind < size)
