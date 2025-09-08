@@ -12,6 +12,7 @@
 #include "forwarding_server.h"
 
 data_buffer_t forward_server(char* ip, unsigned short port, byte* buffer, int size) {
+    printf("hello\n");
     int sock_udp = socket(AF_INET, SOCK_DGRAM, 0);
     if (sock_udp < 0) {
         perror("ERROR opening socket");

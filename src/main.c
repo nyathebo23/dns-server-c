@@ -70,8 +70,9 @@ int main(int argc, char *argv[]) {
 		char* colon = strchr(ip_port, ':');
 		unsigned short port = (unsigned short)strtoul(colon+1, NULL, 10); 
 		*colon = 0;
-		data_buffer_t response_buff = forward_server(ip_port, port, buffer, bytesRead);
 		printf("start id %d \n", id);
+		data_buffer_t response_buff = forward_server(ip_port, port, buffer, bytesRead);
+		
 		if (sendto(udb_socket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&client_address, sizeof(client_address)) == -1) {
 			perror("Failed to send response");
 		}
