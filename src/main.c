@@ -60,7 +60,7 @@ int main() {
 	
 		buffer[bytesRead] = '\0';
 		// unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
-		printf("c0 c1 %d %d", buffer[0], buffer[1]);
+		printf("c0 c1 %d %d", (unsigned char)buffer[0], (unsigned char)buffer[1]);
 		printf("Received %d bytes: %s\n", bytesRead, buffer);
 	
 		DNSMessage enc_msg = packet_parser(buffer, bytesRead);
