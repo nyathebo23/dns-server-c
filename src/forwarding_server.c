@@ -98,6 +98,7 @@ data_buffer_t get_answer_section(struct sockaddr_in resolver_addr, int sock, byt
     printf("Received from resolver %d bytes: %s\n", bytes_read, buffer);
     if (bytes_read < offset) {
         perror("bytes received less than bytes expected");
+        return get_answer_section(resolver_addr, sock, header_buff, question)
     }
 
     size_t size_answer = (size_t)bytes_read - offset;
