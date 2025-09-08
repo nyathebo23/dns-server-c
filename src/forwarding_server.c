@@ -99,6 +99,7 @@ DataBuffer get_answer_section(struct sockaddr_in resolver_addr, int sock, char* 
     if (bytes_read < offset) {
         perror("bytes received less than bytes expected");
     }
+    printf("id %d %d\n", buffer[0], buffer[1]);
 
     size_t size_answer = (size_t)bytes_read - offset;
     // printf("size ans11 %d %s %d\n", size_answer, question.qname.value, question.qname.length);
