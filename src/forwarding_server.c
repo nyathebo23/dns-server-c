@@ -77,6 +77,7 @@ data_buffer_t get_answer_section(struct sockaddr_in resolver_addr, int sock, byt
     offset += 1;
     set_ushort_on_buffer(&offset, query_buffer, question.qtype);
     set_ushort_on_buffer(&offset, query_buffer, question.qclass);
+    printf("qname %s %d\n", question.qname.value, question.qname.length);
     if (sendto(sock, query_buffer, query_size, 0, (struct sockaddr*)&resolver_addr, sizeof(resolver_addr)) == -1) {
 		perror("Failed to send response");
 	}

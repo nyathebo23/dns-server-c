@@ -83,13 +83,8 @@ int main(int argc, char *argv[]) {
 		
 		// DNSMessage enc_msg = packet_parser(buffer, bytesRead);
 		// data_buffer_t response_buff = packet_writer(enc_msg);
-		if (bytesRead == 33) {
-			printf("aze %d %d %s\n", buffer[0], buffer[1], buffer + 12);
-		}
+
 		data_buffer_t response_buff = forward_server(resolv_addr, sock_resolver_udp, buffer, bytesRead);
-		// if ((response_buff.buffer[0] != buffer[0]) || (response_buff.buffer[1] != buffer[1])) {
-		// 	printf("azzzzza");
-		// }
 
 		if (sendto(udb_socket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&client_address, sizeof(client_address)) == -1) {
 			perror("Failed to send response");
