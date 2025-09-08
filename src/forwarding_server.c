@@ -89,6 +89,8 @@ data_buffer_t get_answer_section(struct sockaddr_in resolver_addr, int sock, byt
     if (sendto(sock, query_buffer, query_size, 0, (struct sockaddr*)&resolver_addr, sizeof(resolver_addr)) == -1) {
 		perror("Failed to send response");
 	}
+    unsigned short id = to_unsigned_short(query_buffer[0], query_buffer[1]);
+    printf("query resolver id %d\n", id);
     socklen_t resolv_addr_len = sizeof(resolver_addr);
     int bytes_read;
 
@@ -97,6 +99,9 @@ data_buffer_t get_answer_section(struct sockaddr_in resolver_addr, int sock, byt
     if (bytes_read == -1) {
         perror("Error receiving data");
     }
+    unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
+    printf(" resolver id %d\n", id);
+
     printf("Received from resolver %d bytes: %s\n", bytes_read, buffer);
     if (bytes_read < offset) {
         perror("bytes received less than bytes expected");

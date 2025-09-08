@@ -65,7 +65,7 @@ int main(int argc, char *argv[]) {
 		// DNSMessage enc_msg = packet_parser(buffer, bytesRead);
 		// data_buffer_t response_buff = packet_writer(enc_msg);
 		unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
-		printf("id %d", id);
+		printf("start id %d \n", id);
 		char* ip_port = argv[2];
 		char* colon = strchr(ip_port, ':');
 		unsigned short port = (unsigned short)strtoul(colon+1, NULL, 10); 
