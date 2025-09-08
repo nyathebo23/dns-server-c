@@ -29,17 +29,17 @@ DataBuffer packet_writer(DNSMessage msg) {
 char* header_buffer(Header header_section) {
     char* header_data = (char*) malloc(12 * sizeof(char));
     size_t offset = 0;
-    set_buffer_data(&offset, 2, header_data, (char*)&header_section.id);    
+    set_ushort_on_buffer(&offset, header_data, header_section.id);    
     char third_byte = ((char)header_section.qr << 7) | (header_section.opcode << 3) 
     | ((char)header_section.aa << 2) | ((char)header_section.tc << 1) | (char)header_section.rd;
     char fourth_byte = ((char)header_section.ra << 7) | (header_section.z << 4) | header_section.rcode;
     header_data[2] = third_byte;
     header_data[3] = fourth_byte;
     offset += 2;
-    set_buffer_data(&offset, 2, header_data, (char*)&header_section.qdcount);    
-    set_buffer_data(&offset, 2, header_data, (char*)&header_section.ancount);    
-    set_buffer_data(&offset, 2, header_data, (char*)&header_section.nscount);    
-    set_buffer_data(&offset, 2, header_data, (char*)&header_section.arcount);    
+    set_ushort_on_buffer(&offset, header_data, header_section.qdcount);    
+    set_ushort_on_buffer(&offset, header_data, header_section.ancount);    
+    set_ushort_on_buffer(&offset, header_data, header_section.nscount);    
+    set_ushort_on_buffer(&offset, header_data, header_section.arcount);    
     return header_data;
 }
 
@@ -56,8 +56,8 @@ DataBuffer questions_buffer(Question* question_sect, int count) {
         offset += question.qname.length;
         buffer[offset] = 0;
         offset += 1;
-        set_buffer_data(&offset, sizeof(question.qtype), buffer, (char*)&question.qtype);
-        set_buffer_data(&offset, sizeof(question.qclass), buffer, (char*)&question.qclass);
+        set_ushort_on_buffer(&offset, buffer, question.qtype);
+        set_ushort_on_buffer(&offset, buffer, question.qclass);
     }
     DataBuffer buff = {
         .buffer = buffer,
@@ -79,10 +79,10 @@ DataBuffer records_buffer(Record* record_sect, int count) {
         offset += record.rname.length;
         buffer[offset] = 0;
         offset += 1;
-        set_buffer_data(&offset, sizeof(record.rtype), buffer, (char*)&record.rtype);
-        set_buffer_data(&offset, sizeof(record.rclass), buffer, (char*)&record.rclass);
-        set_buffer_data(&offset, sizeof(record.ttl), buffer, (char*)&record.ttl);
-        set_buffer_data(&offset, sizeof(record.length), buffer, (char*)&record.length);
+        set_ushort_on_buffer(&offset, buffer, record.rtype);
+        set_ushort_on_buffer(&offset, buffer, record.rclass);
+        set_uint_on_buffer(&offset, buffer, record.ttl);
+        set_ushort_on_buffer(&offset, buffer, record.length);
         memcpy(buffer + offset, record.data, 4);
         offset += 4;
     }
@@ -120,14 +120,19 @@ str encode_domain_name(str domain_name) {
     return enc_str;
 }
 
-void set_buffer_data(size_t* offset, size_t size, char* buffer, char* data) {
-    char* arr = (char*)malloc(size);
-    int i;
-    for (i = 0; i < size; i++) {
-        arr[i] = data[size-i-1];
-    }
-    memcpy(buffer + *offset, arr, size);
-    *offset += size;
-    free(arr);
+void set_ushort_on_buffer(size_t* offset, char* buffer, unsigned short data) {
+    char c2 = (data & 0xFF);
+    char c1 = data >> 8;
+    buffer[*offset] = c1;
+    buffer[*offset + 1] = c2;
+    *offset += 2;
 }
 
+void set_uint_on_buffer(size_t* offset, char* buffer, unsigned int data) {
+    char byte_array[4]; 
+    for (size_t i = 0; i < 4; i++) {
+        byte_array[i] = (char)((data >> (i * 8)) & 0xFF);
+    }
+    memcpy(buffer + *offset, byte_array, 4);
+    *offset += 4;
+};
