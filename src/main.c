@@ -80,12 +80,11 @@ int main(int argc, char *argv[]) {
 		buffer[bytesRead] = '\0';
 
 		printf("Received %d bytes: %s\n", bytesRead, buffer);
-	
-		DNSMessage enc_msg = packet_parser(buffer, bytesRead);
-		data_buffer_t response_buff = packet_writer(enc_msg);
-		if (argc != 1) {
-			response_buff = forward_server(resolv_addr, sock_resolver_udp, buffer, bytesRead);
-		}
+		
+		// DNSMessage enc_msg = packet_parser(buffer, bytesRead);
+		// data_buffer_t response_buff = packet_writer(enc_msg);
+
+		data_buffer_t response_buff = forward_server(resolv_addr, sock_resolver_udp, buffer, bytesRead);
 
 		if (sendto(udb_socket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&client_address, sizeof(client_address)) == -1) {
 			perror("Failed to send response");
