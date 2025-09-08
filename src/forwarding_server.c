@@ -27,8 +27,8 @@ DataBuffer forward_server(char* ip, unsigned short port, char* buffer, int size)
         exit(1);
     }
     Header header_sect = headersection_from_buffer(buffer);
-
-    printf(" id %d ", header_sect.id);
+    
+    printf("b0 %d b1 %d id %d ", buffer[0], buffer[1], header_sect.id);
     Question* question_sect = (Question*) malloc(header_sect.qdcount * sizeof(Question));
     parse_question_section(12, question_sect, buffer, size);
 
