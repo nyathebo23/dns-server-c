@@ -99,7 +99,6 @@ void set_question_in_section(Question* section, int* index, char** qst_labels, s
         .qtype = 1,
         .qclass = 1
     };
-    printf("%s opop\n", *qst_labels);
     section[*index] = q;
     *qst_labels = NULL;
     *index += 1;
