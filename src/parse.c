@@ -40,7 +40,6 @@ DNSMessage packet_parser(byte *packet, int size) {
 }
 
 header_t headersection_from_buffer(byte* packet) {
-    printf("pac2 %d\n", packet[2]);
     byte opcode = (packet[2] << 1) >> 4;
     bool rd = packet[2] % 2;
     byte rcode = opcode == 0 ? 0 : 4;
