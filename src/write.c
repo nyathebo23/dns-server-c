@@ -123,6 +123,10 @@ str encode_domain_name(str domain_name) {
     return enc_str;
 }
 
+unsigned short dualchar_to_unsigned_short(DualChar c) {
+    return ((unsigned short)(unsigned char)c.high_char << 8) | (unsigned char)c.low_char;
+}
+
 void set_ushort_on_buffer(size_t* offset, char* buffer, DualChar data) {
     buffer[*offset] = data.high_char;
     buffer[*offset + 1] = data.low_char;

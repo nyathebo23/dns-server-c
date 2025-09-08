@@ -61,9 +61,5 @@ typedef struct DNSMessage
     Record* additionnal_section;
 } DNSMessage;
 
-unsigned short dualchar_to_unsigned_short(DualChar c) {
-    return ((unsigned short)(unsigned char)c.high_char << 8) | (unsigned char)c.low_char;
-}
-
 
 #endif

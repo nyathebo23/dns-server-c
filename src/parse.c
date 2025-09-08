@@ -13,7 +13,7 @@ DNSMessage packet_parser(char *packet, int size) {
         };
         return msg;
     }
-    size_t qstcount = dualchar_to_unsigned_short(header_sect.qdcount);
+    size_t qstcount = to_unsigned_short(packet[4], packet[5]);
     Question* question_sect = (Question*) malloc(qstcount * sizeof(Question));
     parse_question_section(12, question_sect, packet, size);
     
@@ -111,3 +111,6 @@ void set_question_in_section(Question* section, int* index, char** qst_labels,
     *index += 1;
 }
 
+unsigned short to_unsigned_short(char c1, char c2) {
+    return ((unsigned short)(unsigned char)c1 << 8) | (unsigned char)c2;
+}
