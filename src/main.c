@@ -74,7 +74,7 @@ int main(int argc, char *argv[]) {
 			*colon = 0;
 			response_buff = forward_server(ip_port, port, buffer, bytesRead);
 		}
-		
+		printf("%d %d %d %d\n", buffer[0], buffer[1], response_buff.buffer[0], response_buff.buffer[1]);
 		
 		if (sendto(udpSocket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&clientAddress, sizeof(clientAddress)) == -1) {
 			perror("Failed to send response");
