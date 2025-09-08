@@ -72,8 +72,8 @@ data_buffer_t get_answer_section(struct sockaddr_in resolver_addr, int sock, byt
     if (sendto(sock, query_buffer, query_size, 0, (struct sockaddr*)&resolver_addr, sizeof(resolver_addr)) == -1) {
 		perror("Failed to send response");
 	}
-    // unsigned short idq = to_unsigned_short(query_buffer[0], query_buffer[1]);
-    // printf("query resolver id %d\n", idq);
+    unsigned short idq = to_unsigned_short(query_buffer[0], query_buffer[1]);
+    printf("query resolver id %d\n", idq);
     socklen_t resolv_addr_len = sizeof(resolver_addr);
     int bytes_read;
 
@@ -82,8 +82,8 @@ data_buffer_t get_answer_section(struct sockaddr_in resolver_addr, int sock, byt
     if (bytes_read == -1) {
         perror("Error receiving data");
     }
-    // unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
-    // printf(" resolver id %d\n", id);
+    unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
+    printf(" resolver id %d\n", id);
 
     printf("Received from resolver %d bytes: %s\n", bytes_read, buffer);
     if (bytes_read < offset) {
@@ -93,7 +93,7 @@ data_buffer_t get_answer_section(struct sockaddr_in resolver_addr, int sock, byt
     size_t size_answer = (size_t)bytes_read - offset;
     printf("size ans11 %d %s %d\n", size_answer, question.qname.value, question.qname.length);
     int p = buffer[12];
-    printf("%d %d %d %d %s\n", p, buffer[12 + p + 1], buffer[4], buffer[5], buffer + 13);
+    printf("%d %d  %s\n", p, buffer[12 + p + 1],  buffer + 13);
     byte* answer_buffer = (byte*) malloc(size_answer);
     memcpy(answer_buffer, buffer + offset, size_answer);
     data_buffer_t buff = {
