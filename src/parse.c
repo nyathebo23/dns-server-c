@@ -68,14 +68,16 @@ void parse_question_section(int start_offset, Question* qst_section, char *packe
             size_t qnamelen = strlen(packet + offset);
             qst_labels = (char*)realloc(qst_labels, new_qst_size + qnamelen);
             memcpy(qst_labels + new_qst_size, packet + offset, qnamelen);
-            set_question_in_section(qst_section, &qst_num, &qst_labels, new_qst_size + qnamelen);
+            unsigned short qclass = to_unsigned_short(packet[ind-2], packet[ind-1]);
+            set_question_in_section(qst_section, &qst_num, &qst_labels, new_qst_size + qnamelen, qclass);
             new_qst_size = 0;
         }
         else {
             size_t labelsize = packet[ind];
             if (labelsize == 0) {
                 ind += 5;
-                set_question_in_section(qst_section, &qst_num, &qst_labels, new_qst_size);
+                unsigned short qclass = to_unsigned_short(packet[ind-2], packet[ind-1]);
+                set_question_in_section(qst_section, &qst_num, &qst_labels, new_qst_size, qclass);
                 new_qst_size = 0;
                 continue;
             }
@@ -89,7 +91,8 @@ void parse_question_section(int start_offset, Question* qst_section, char *packe
     }
 }
 
-void set_question_in_section(Question* section, int* index, char** qst_labels, size_t labels_size) {
+void set_question_in_section(Question* section, int* index, char** qst_labels, 
+    size_t labels_size, unsigned short qclass) {
     str qname_str = {
         .value = *qst_labels,
         .length = labels_size
@@ -97,7 +100,7 @@ void set_question_in_section(Question* section, int* index, char** qst_labels, s
     Question q = {
         .qname = qname_str,
         .qtype = 1,
-        .qclass = 1
+        .qclass = qclass
     };
     section[*index] = q;
     *qst_labels = NULL;
