@@ -73,7 +73,6 @@ void parse_question_section(int start_offset, Question* qst_section, char *packe
             new_qst_size = 0;
         }
         else {
-            printf("ind %d newqstsize %d ", ind, new_qst_size);
             size_t labelsize = packet[ind];
             if (labelsize == 0) {
                 ind += 5;
@@ -82,6 +81,7 @@ void parse_question_section(int start_offset, Question* qst_section, char *packe
                 continue;
             }
             labelsize += 1;
+            printf("ind %d newqstsize %d labsize %d", ind, new_qst_size, labelsize);
             qst_labels = (char*)realloc(qst_labels, new_qst_size + labelsize);
             memcpy(qst_labels + new_qst_size, packet + ind, labelsize);
             new_qst_size += labelsize;
