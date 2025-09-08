@@ -46,6 +46,25 @@ int main(int argc, char *argv[]) {
 		return 1;
 	}
 
+	char* ip_port = argv[2];
+	char* colon = strchr(ip_port, ':');
+	unsigned short port = (unsigned short)strtoul(colon+1, NULL, 10); 
+	*colon = 0;
+	int sock_udp = socket(AF_INET, SOCK_DGRAM, 0);
+	if (sock_udp < 0) {
+		perror("ERROR opening socket");
+		exit(1);
+	} 
+	struct sockaddr_in resolv_addr;
+	memset(&resolv_addr, 0, sizeof(resolv_addr));
+	resolv_addr.sin_family = AF_INET;
+	resolv_addr.sin_port = htons(port); 
+
+	if (inet_pton(AF_INET, ip, &resolv_addr.sin_addr) <= 0) {
+		perror("Invalid address or Address not supported");
+		exit(1);
+	}
+
 	int bytesRead;
 	byte buffer[512];
 	socklen_t clientAddrLen = sizeof(client_address);
@@ -65,13 +84,9 @@ int main(int argc, char *argv[]) {
 		// DNSMessage enc_msg = packet_parser(buffer, bytesRead);
 		// data_buffer_t response_buff = packet_writer(enc_msg);
 		unsigned short id = to_unsigned_short(buffer[0], buffer[1]);
-		
-		char* ip_port = argv[2];
-		char* colon = strchr(ip_port, ':');
-		unsigned short port = (unsigned short)strtoul(colon+1, NULL, 10); 
-		*colon = 0;
 		printf("start id %d \n", id);
-		data_buffer_t response_buff = forward_server(ip_port, port, buffer, bytesRead);
+
+		data_buffer_t response_buff = forward_server(resolv_addr, port, buffer, bytesRead);
 		
 		if (sendto(udb_socket, response_buff.buffer, response_buff.size, 0, (struct sockaddr*)&client_address, sizeof(client_address)) == -1) {
 			perror("Failed to send response");

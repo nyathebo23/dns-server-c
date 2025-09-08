@@ -11,26 +11,9 @@
 #include "parse.h"
 #include "forwarding_server.h"
 
-data_buffer_t forward_server(char* ip, unsigned short port, byte* buffer, int size) {
-    printf("hello\n");
-    int sock_udp = socket(AF_INET, SOCK_DGRAM, 0);
-    if (sock_udp < 0) {
-        perror("ERROR opening socket");
-        exit(1);
-    } 
-    // int p = buffer[12];
+data_buffer_t forward_server(struct sockaddr_in resolver_addr, int sock, byte* buffer, int size) {
 
-    // printf("%d %d %d %d %s\n", p, buffer[12 + p + 1], buffer[4], buffer[5], buffer + 13);
 
-    struct sockaddr_in resolv_addr;
-    memset(&resolv_addr, 0, sizeof(resolv_addr));
-    resolv_addr.sin_family = AF_INET;
-    resolv_addr.sin_port = htons(port); 
-
-    if (inet_pton(AF_INET, ip, &resolv_addr.sin_addr) <= 0) {
-        perror("Invalid address or Address not supported");
-        exit(1);
-    }
     header_t header_sect = headersection_from_buffer(buffer);
     size_t qstcount = dual_byte_to_unsigned_short(header_sect.qdcount);
     // unsigned short id = dual_byte_to_unsigned_short(header_sect.id);
@@ -46,7 +29,7 @@ data_buffer_t forward_server(char* ip, unsigned short port, byte* buffer, int si
     header_buff[4] = 0;
     header_buff[5] = 1;
     for (int i = 0; i < qstcount; i++) {
-        data_buffer_t answer_buff = get_answer_section(resolv_addr, sock_udp, header_buff, question_sect[i]);
+        data_buffer_t answer_buff = get_answer_section(resolver_addr, sock, header_buff, question_sect[i]);
         size_answers += answer_buff.size;
         answer_buffs[i] = answer_buff;
     }
