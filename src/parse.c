@@ -4,11 +4,11 @@
 #include <stdio.h>
 
 DNSMessage packet_parser(char *packet, int size) {
-    unsigned short id = to_unsigned_short(packet[0], packet[1]);
-    unsigned short qst_count = to_unsigned_short(packet[4], packet[5]);
     char opcode = (packet[2] << 1) >> 4;
     bool rd = packet[2] % 2;
     char rcode = opcode == 0 ? 0 : 4;
+    unsigned short id = to_unsigned_short(packet[0], packet[1]);
+    unsigned short qst_count = to_unsigned_short(packet[4], packet[5]);
     Header header_sect = {
         .id = id,
         .qr = true, .opcode = opcode,
@@ -105,10 +105,6 @@ void set_question_in_section(Question* section, int* index, char** qst_labels, s
     *index += 1;
 }
 
-
 unsigned short to_unsigned_short(char c1, char c2) {
-    unsigned short val = c1;
-    val <<= 8;
-    val |= c2; 
-    return val;
+    return ((unsigned short)(unsigned char)c1 << 8) | (unsigned char)c2;
 }
