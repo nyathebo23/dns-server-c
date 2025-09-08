@@ -31,24 +31,24 @@ DataBuffer forward_server(char* ip, unsigned short port, char* buffer, int size)
         exit(1);
     }
     Header header_sect = headersection_from_buffer(buffer);
-    
-    Question* question_sect = (Question*) malloc(header_sect.qdcount * sizeof(Question));
+    size_t qstcount = dualchar_to_unsigned_short(header_sect.qdcount);
+    Question* question_sect = (Question*) malloc(qstcount * sizeof(Question));
     parse_question_section(12, question_sect, buffer, size);
 
-    DataBuffer* answer_buffs = (DataBuffer*)malloc(header_sect.qdcount * sizeof(DataBuffer));
+    DataBuffer* answer_buffs = (DataBuffer*)malloc(qstcount * sizeof(DataBuffer));
     size_t size_answers = 0;
 
     char header_buff[12];
     memcpy(header_buff, buffer, 12);
     header_buff[4] = 0;
     header_buff[5] = 1;
-    for (int i = 0; i < header_sect.qdcount; i++) {
+    for (int i = 0; i < qstcount; i++) {
         DataBuffer answer_buff = get_answer_section(resolv_addr, sock_udp, header_buff, question_sect[i]);
         size_answers += answer_buff.size;
         answer_buffs[i] = answer_buff;
     }
 
-    DataBuffer qst_buff = questions_buffer(question_sect, header_sect.qdcount);
+    DataBuffer qst_buff = questions_buffer(question_sect, qstcount);
     size_t packet_size = 12 + qst_buff.size + size_answers;
 
     char* response = (char*) malloc(packet_size);
@@ -59,7 +59,7 @@ DataBuffer forward_server(char* ip, unsigned short port, char* buffer, int size)
     free(qst_buff.buffer);
 
     size_t offset = 12 + qst_buff.size;
-    for (int i = 0; i < header_sect.qdcount; i++) {
+    for (int i = 0; i < qstcount; i++) {
         memcpy(response + offset, answer_buffs[i].buffer, answer_buffs[i].size);
         offset += answer_buffs[i].size;
         free(answer_buffs[i].buffer);
