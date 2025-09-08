@@ -58,7 +58,7 @@ data_buffer_t forward_server(struct sockaddr_in resolver_addr, int sock, byte* b
     }
 
     packet_size += size_answers;
-
+    response = realloc(response, packet_size);
     size_t offset = 12 + qst_buff.size;
     for (int i = 0; i < qstcount; i++) {
         memcpy(response + offset, answer_buffs[i].buffer, answer_buffs[i].size);
