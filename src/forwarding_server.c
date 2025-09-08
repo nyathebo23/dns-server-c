@@ -17,7 +17,7 @@ DataBuffer forward_server(char* ip, unsigned short port, char* buffer, int size)
         perror("ERROR opening socket");
         exit(1);
     } 
-    printf("%d %d %d %d00 \n", buffer[0], buffer[1], buffer[4], buffer[5]);
+    printf("%d %d %d %d \n", buffer[0], buffer[1], buffer[4], buffer[5]);
 
     struct sockaddr_in resolv_addr;
     memset(&resolv_addr, 0, sizeof(resolv_addr));
@@ -99,8 +99,8 @@ DataBuffer get_answer_section(struct sockaddr_in resolver_addr, int sock, char* 
     }
 
     size_t size_answer = (size_t)bytes_read - offset;
-    printf("size ans %d %s %d\n", size_answer, question.qname.value, question.qname.length);
-    printf("%d %d %d %d00 \n", buffer[0], buffer[1], buffer[4], buffer[5]);
+    printf("size ans11 %d %s %d\n", size_answer, question.qname.value, question.qname.length);
+    printf("%d %d %d %d \n", buffer[0], buffer[1], buffer[4], buffer[5]);
     char* answer_buffer = (char*) malloc(size_answer);
     memcpy(answer_buffer, buffer + offset, size_answer);
     DataBuffer buff = {
